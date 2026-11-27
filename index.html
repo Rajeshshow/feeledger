@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Freelance Fee & Reverse-Quote Calculator | FeeLedger</title>
+  <meta name="description" content="Calculate what to charge or keep on Upwork, Fiverr, PayPal, or custom platforms. Includes live currency rates, visual platform comparison, and local bank payout estimator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Freelance Fee & Reverse-Quote Calculator | FeeLedger">
+  <meta property="og:description" content="Calculate what to charge or keep on Upwork, Fiverr, PayPal, or custom platforms. Includes live currency rates, visual platform comparison, and local bank payout estimator.">
+  <link rel="canonical" href="https://yourdomain.com/">
+  <meta property="og:url" content="https://yourdomain.com/">
+  <meta name="theme-color" content="#103c30">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
+  <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "FeeLedger Freelance Fee & Reverse-Quote Calculator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does changing the currency convert the amount?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Switching currency converts your amount and USD-based platform fees using the latest daily exchange rate loaded when online, or a built-in fallback rate if offline. For any non-USD currency, you can edit the rate at any time to match your bank or provider."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the local bank payout estimate work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If you invoice a client in USD and withdraw to INR, EUR, or another currency, the Local Bank Payout box converts your net take-home using the live exchange rate so you can see what reaches your local account before any bank FX spread."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the calculator handle currency conversion fees?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The markup you enter adds to the total percentage applied to the gross invoice. Providers may instead apply a spread to the amount they convert after other deductions. Check your payout preview for the actual exchange rate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does take-home pay include income tax?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Take-home pay here means the amount left after platform, fixed, and withdrawal fees. Set aside income tax, GST/VAT if applicable, and business expenses separately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the visual comparison differ from my receipt?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The visual comparison holds standard rates constant (Direct 0%, PayPal US 3.49% + $0.49, Upwork 10%, Fiverr 20%) without withdrawal fees so you can compare platforms cleanly, while your receipt follows your exact custom settings."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body id="home" data-page="fee-calc" data-default-platform="upwork" data-default-mode="reverse">
+<header>
+  <div class="wrap top">
+    <a href="#home" class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>FeeLedger</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Calculator</a>
+      <div class="nav-drop">
+        <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">Tools <span aria-hidden="true">▾</span></button>
+        <div class="nav-drop-menu" hidden><a href="index.html" aria-current="page">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a><a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a></div>
+      </div>
+      <a href="platform-comparison.html">Compare</a>
+      <a href="invoice-generator.html">Invoice</a>
+    </nav>
+    <div class="header-actions">
+      <label class="currency" title="Display currency"><span aria-hidden="true">◎</span><select id="currency" aria-label="Display currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="INR">INR</option></select></label>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
+    </div>
+  </div>
+</header>
+<div class="ad-slot"><!-- AdSense Slot: Below Header --></div>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="mini-line"></span> FREELANCER TOOLS</div>
+    <h1>Freelance fee &amp;<br><em>reverse-quote calculator.</em></h1>
+    <p>Know what to charge and exactly what you’ll take home—with live currency conversion and instant platform comparison.</p>
+  </div>
+  <div class="art" aria-hidden="true"><div class="paper back"></div><div class="paper front"><b>INVOICE</b><span class="artline"></span><span class="artline short"></span><div class="paperfoot"><small>TOTAL</small><strong>$$$</strong></div></div><span class="coin">$</span><i class="spark">✦</i><i class="spark small">✧</i></div>
+</section>
+<div class="workspace">
+  <section class="card config" aria-labelledby="config-title">
+    <h2 id="config-title"><span class="section-icon" aria-hidden="true">☷</span> Calculator settings</h2>
+    <div class="mode" role="group" aria-label="Calculation mode">
+      <button type="button" data-mode="reverse" aria-pressed="true" aria-label="Reverse Quote (What to Charge)"><span aria-hidden="true">↗</span> Reverse quote</button>
+      <button type="button" data-mode="breakdown" aria-pressed="false" aria-label="Fee Breakdown (What You Keep)"><span aria-hidden="true">≡</span> Fee breakdown</button>
+    </div>
+    <label for="amount" id="amount-label">Desired take-home amount</label>
+    <div class="money-input"><span id="amount-symbol">$</span><input id="amount" type="number" value="500" min="0" step=".01" inputmode="decimal"></div>
+    <div class="quick-amounts" id="quick-amounts" aria-label="Quick amount presets">
+      <button type="button" data-quick="0">$100</button>
+      <button type="button" data-quick="1">$250</button>
+      <button type="button" data-quick="2">$500</button>
+      <button type="button" data-quick="3">$1,000</button>
+    </div>
+    <div id="fx-box" hidden>
+      <label for="fx-rate">Exchange rate (1 USD =)</label>
+      <div class="field"><input id="fx-rate" type="number" min="0.000001" step="any" inputmode="decimal" aria-describedby="fx-unit fx-status"><span id="fx-unit"></span></div>
+      <small id="fx-status" class="fx-status">Loading live rate…</small>
+    </div>
+    <p class="label">Platform</p>
+    <div class="platforms" role="group" aria-label="Platform">
+      <button type="button" data-platform="upwork" aria-pressed="true"><b class="up">up</b>Upwork</button>
+      <button type="button" data-platform="fiverr"><b class="fi">fi<span>.</span></b>Fiverr</button>
+      <button type="button" data-platform="paypal"><b class="pp">P</b>PayPal</button>
+      <button type="button" data-platform="custom"><b class="custom">⚙</b>Custom</button>
+    </div>
+    <div class="settings" data-settings="upwork">
+      <div class="rate-label"><label for="up-rate">Service fee</label><output id="rate-read" for="up-rate">10%</output></div>
+      <input id="up-rate" type="range" min="0" max="15" step=".1" value="10">
+      <div class="range-ends"><span>0%</span><span>15%</span></div>
+      <label for="up-withdraw">Withdrawal fee</label>
+      <div class="field"><span data-cur-symbol>$</span><input id="up-withdraw" type="number" min="0" step=".01" value="0" inputmode="decimal"></div>
+      <div class="presets">
+        <button type="button" data-preset="0.99" data-fee-label="Local bank ·" data-usd-cents="99">Local bank · $0.99</button>
+        <button type="button" data-preset="2" data-fee-label="Payoneer ·" data-usd-cents="200">Payoneer · $2</button>
+      </div>
+    </div>
+    <div class="settings" data-settings="fiverr" hidden>
+      <p>Seller commission <strong>20%</strong></p>
+      <label for="fv-withdraw">Withdrawal method</label>
+      <select id="fv-withdraw">
+        <option value="0" data-fee-label="PayPal ·" data-usd-cents="0">PayPal · $0</option>
+        <option value="1" data-fee-label="Bank transfer ·" data-usd-cents="100">Bank transfer · $1</option>
+        <option value="3" data-fee-label="Payoneer ·" data-usd-cents="300">Payoneer · $3</option>
+      </select>
+      <label for="fv-convert">Currency conversion markup (%)</label>
+      <input id="fv-convert" type="number" value="0" min="0" step=".01">
+    </div>
+    <div class="settings" data-settings="paypal" hidden>
+      <label for="pp-rate">PayPal fee preset</label>
+      <select id="pp-rate">
+        <option value="checkout" data-fee-label="US Checkout / Invoicing · 3.49% +" data-usd-cents="49">US Checkout / Invoicing · 3.49% + $0.49</option>
+        <option value="goods">US Standard Goods &amp; Services · 2.99%</option>
+        <option value="card" data-fee-label="US Credit / Debit Card · 2.99% +" data-usd-cents="49">US Credit / Debit Card · 2.99% + $0.49</option>
+        <option value="india_export" data-fee-label="India Export (International) · 4.40% +" data-usd-cents="30">India Export (International) · 4.40% + $0.30</option>
+      </select>
+      <label class="check" id="pp-cross-wrap"><input type="checkbox" id="pp-cross"> International client surcharge (+1.50%)</label>
+      <label for="pp-convert">Currency conversion markup (%)</label>
+      <input type="number" id="pp-convert" min="0" step=".01" value="0">
+    </div>
+    <div class="settings" data-settings="custom" hidden>
+      <label for="custom-rate">Percentage fee (%)</label>
+      <input id="custom-rate" type="number" min="0" step=".01" value="5">
+      <label for="custom-fixed">Fixed transaction fee</label>
+      <div class="field"><span data-cur-symbol>$</span><input id="custom-fixed" type="number" min="0" step=".01" value="0"></div>
+    </div>
+    <p id="error" role="alert"></p>
+  </section>
+  <section class="card receipt" aria-label="Quote summary">
+    <div class="receipt-head">
+      <div class="receipt-meta"><span><i aria-hidden="true">▤</i> QUOTE SUMMARY</span><span class="platform-tag" id="receipt-platform">Upwork</span></div>
+      <p id="result-label">Gross quote needed</p>
+      <output id="result-amount" aria-live="polite">$555.56</output>
+    </div>
+    <div class="receipt-body">
+      <div class="ledger">
+        <div><span>Gross quote</span><b id="gross">$555.56</b></div>
+        <div><span id="percent-label">Percentage fee (10%)</span><b id="percent">−$55.56</b></div>
+        <div><span>Fixed fee</span><b id="fixed">$0.00</b></div>
+        <div><span>Withdrawal fee</span><b id="withdrawal">$0.00</b></div>
+        <div><span>Total fees</span><b id="total-fees">−$55.56</b></div>
+        <div class="net"><strong>Net take-home</strong><b id="net">$500.00</b></div>
+      </div>
+      <div id="allocation">
+        <div class="bar"><div id="keep-bar"></div></div>
+        <div class="legend"><span><i></i>You keep <b id="keep-share">90%</b></span><span><i></i>Fees <b id="fee-share">10%</b></span></div>
+      </div>
+      <div class="local-payout" id="local-payout-box">
+        <div class="local-payout-head">
+          <span>Local bank payout estimate</span>
+          <select id="payout-currency" aria-label="Local payout currency"><option value="INR" selected>INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option></select>
+        </div>
+        <div class="local-payout-val">
+          <strong id="local-payout-amount">₹46,000.00</strong>
+          <small id="local-payout-note">At live mid-market rate (before bank FX spread)</small>
+        </div>
+      </div>
+      <button type="button" id="copy"><span aria-hidden="true">▢</span> Copy quote summary</button>
+    </div>
+  </section>
+</div>
+<span id="toast" role="status" hidden>Copied!</span>
+<div class="ad-slot"><!-- AdSense Slot: Below Results --></div>
+<section id="comparison" class="comparison card">
+  <div class="comparison-title">
+    <h2>Visual platform comparison</h2>
+    <p id="comparison-heading">Compare the same amount across Direct Client, PayPal, Upwork, and Fiverr.</p>
+  </div>
+  <div class="visual-bars" id="visual-bars">
+    <div class="vbar-row">
+      <div class="vbar-head"><span><strong>Direct client</strong> <small>(0% platform fee)</small></span><b id="vbar-val-direct">$500.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-direct" id="vbar-fill-direct" style="width:100%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-direct">Keep 100.0% · $0.00 fee</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><b class="pp">P</b> <strong>PayPal US Invoice</strong> <small>(3.49% + <span id="comp-fixed">$0.49</span>)</small></span><b id="vbar-val-paypal">$518.59</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-paypal" id="vbar-fill-paypal" style="width:96%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-paypal">Keep 96.4% · $18.59 fee</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><b class="up">up</b> <strong>Upwork</strong> <small>(10% standard example)</small></span><b id="vbar-val-upwork">$555.56</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-upwork" id="vbar-fill-upwork" style="width:90%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-upwork">Keep 90.0% · $55.56 fee</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><b class="fi">fi<span>.</span></b> <strong>Fiverr</strong> <small>(20% seller commission)</small></span><b id="vbar-val-fiverr">$625.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-fiverr" id="vbar-fill-fiverr" style="width:80%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-fiverr">Keep 80.0% · $125.00 fee</div>
+    </div>
+  </div>
+  <p class="comparison-note">Standard platform commission examples only. Withdrawal fees, currency spreads, and income taxes are excluded from this quick comparison.</p>
+</section>
+<article class="guide">
+  <section id="how-it-works">
+    <h2>How to use the freelance reverse-quote calculator</h2>
+    <ol>
+      <li><strong>Choose your starting point.</strong> Use Reverse Quote when you know how much you want to keep. Use Fee Breakdown when a client has already proposed a budget.</li>
+      <li><strong>Select your platform and currency.</strong> Pick Upwork, Fiverr, PayPal, or Custom, adjust the fee or withdrawal method, and use quick amount presets or type any number.</li>
+      <li><strong>Review your receipt and local payout.</strong> Check the itemized breakdown, verify your estimated local currency payout, and copy the summary with one click.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Exact reverse-pricing formulas explained</h2>
+    <p>Let <strong>G</strong> be the gross invoice, <strong>N</strong> your desired net payout, <strong>P</strong> the combined percentage fee as a decimal (e.g., 0.20 for 20%), <strong>F</strong> the fixed transaction fee, and <strong>W</strong> the withdrawal fee.</p>
+    <p><strong>Fee Breakdown formula:</strong> <code>N = G × (1 − P) − F − W</code><br>
+    <strong>Reverse Quote formula:</strong> <code>G = (N + F + W) ÷ (1 − P)</code></p>
+    <h3>Example 1 · Keep $500 on Fiverr vs Upwork</h3>
+    <p>On Fiverr (20% fee), dividing $500 by 0.80 gives a <strong>$625.00</strong> quote (adding 20% to $500 would only quote $600 and leave you with $480). On Upwork at 10%, dividing $500 by 0.90 gives a <strong>$555.56</strong> quote.</p>
+    <h3>Example 2 · Allow for PayPal’s fixed fee</h3>
+    <p>At US PayPal Checkout (3.49% + $0.49), add $0.49 to $500 and divide by 0.9651 to quote <strong>$518.59</strong>. From a $500 gross invoice, fees are $17.45 + $0.49 = $17.94, leaving <strong>$482.06</strong>.</p>
+  </section>
+  <section>
+    <h2>Dedicated calculators by platform &amp; task</h2>
+    <div class="hub-grid">
+      <a class="hub-card" href="fiverr-fee-calculator.html"><strong>Fiverr Fee Calculator</strong><span>20% commission, reverse quotes &amp; withdrawal costs</span></a>
+      <a class="hub-card" href="upwork-fee-calculator.html"><strong>Upwork Fee Calculator</strong><span>0%–15% variable service fee &amp; bank payouts</span></a>
+      <a class="hub-card" href="paypal-fee-calculator.html"><strong>PayPal Fee Calculator</strong><span>US Checkout, Goods &amp; Services &amp; cross-border</span></a>
+      <a class="hub-card" href="paypal-fee-calculator-india.html"><strong>PayPal Fees India</strong><span>4.4% + $0.30 export fees &amp; INR conversion loss</span></a>
+      <a class="hub-card" href="hourly-rate-calculator.html"><strong>Hourly Rate Calculator</strong><span>Set billable rates from your annual income target</span></a>
+      <a class="hub-card" href="currency-converter.html"><strong>Freelancer Currency Converter</strong><span>Live rates plus hidden FX spread comparison</span></a>
+      <a class="hub-card" href="invoice-generator.html"><strong>Free Invoice Generator</strong><span>Create clean client invoices and save as PDF</span></a>
+      <a class="hub-card" href="platform-comparison.html"><strong>Upwork vs Fiverr Comparison</strong><span>Side-by-side visual fee &amp; payout comparison</span></a>
+    </div>
+    <p class="sources">Official fee guides · <a href="https://support.upwork.com/hc/en-us/articles/211062538">Upwork service fees</a> · <a href="https://support.upwork.com/hc/en-us/articles/211060578">Upwork payouts</a> · <a href="https://help.fiverr.com/hc/en-us/articles/9234443621137">Fiverr earnings</a> · <a href="https://help.fiverr.com/hc/en-us/articles/14257019400465">Fiverr payouts</a> · <a href="https://www.paypal.com/us/business/paypal-business-fees">PayPal US fees</a> · <a href="https://www.paypal.com/in/webapps/mpp/paypal-fees">PayPal India fees</a></p>
+  </section>
+  <section id="faq"><h2>Frequently asked questions</h2>
+<details><summary>Does changing the currency convert the amount?</summary><p>Switching currency converts your amount and USD-based platform fees using the latest daily exchange rate loaded when online, or a built-in fallback rate if offline. For any non-USD currency, you can edit the rate at any time to match your bank or provider.</p></details>
+<details><summary>How does the local bank payout estimate work?</summary><p>If you invoice a client in USD and withdraw to INR, EUR, or another currency, the Local Bank Payout box converts your net take-home using the live exchange rate so you can see what reaches your local account before any bank FX spread.</p></details>
+<details><summary>How does the calculator handle currency conversion fees?</summary><p>The markup you enter adds to the total percentage applied to the gross invoice. Providers may instead apply a spread to the amount they convert after other deductions. Check your payout preview for the actual exchange rate.</p></details>
+<details><summary>Does take-home pay include income tax?</summary><p>Take-home pay here means the amount left after platform, fixed, and withdrawal fees. Set aside income tax, GST/VAT if applicable, and business expenses separately.</p></details>
+<details><summary>Why does the visual comparison differ from my receipt?</summary><p>The visual comparison holds standard rates constant (Direct 0%, PayPal US 3.49% + $0.49, Upwork 10%, Fiverr 20%) without withdrawal fees so you can compare platforms cleanly, while your receipt follows your exact custom settings.</p></details>
+</section>
+</article>
+</main>
+<footer>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">FeeLedger</a>
+      <p>Independent calculators and free financial tools for freelancers worldwide. All calculations run locally in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Fee Calculators</h3>
+      <a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Freelancer Tools</h3>
+      <a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Site Info</h3>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="terms.html">Terms &amp; disclaimer</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>Estimates are for planning purposes only. Platform fees and exchange rates vary by account, payment method, currency, and region. Verify current rates on your provider’s official site before quoting.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PayPal Fee Calculator India (USD to INR Export Fees) | FeeLedger</title>
+  <meta name="description" content="Calculate exact PayPal India international freelance fees (4.4% + $0.30), hidden USD to INR currency conversion spread, and final INR bank payout.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PayPal Fee Calculator India (USD to INR Export Fees) | FeeLedger">
+  <meta property="og:description" content="Calculate exact PayPal India international freelance fees (4.4% + $0.30), hidden USD to INR currency conversion spread, and final INR bank payout.">
+  <link rel="canonical" href="https://yourdomain.com/paypal-fee-calculator-india.html">
+  <meta property="og:url" content="https://yourdomain.com/paypal-fee-calculator-india.html">
+  <meta name="theme-color" content="#103c30">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
+  <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "FeeLedger PayPal India Fee Calculator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much does PayPal India charge freelancers for international payments?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PayPal India\u2019s published standard rate for receiving international commercial payments in USD is 4.40% + a $0.30 USD fixed fee, plus a currency conversion spread (commonly around 3%\u20134% above the base exchange rate) when funds auto-withdraw to your Indian bank account in INR."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do I receive less INR than the Google USD-to-INR rate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Indian PayPal accounts automatically convert received USD into INR and withdraw it to your linked Indian bank account. PayPal applies a currency conversion markup on top of the wholesale exchange rate\u2014often reducing your effective INR rate by \u20b93 to \u20b94 per dollar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much do I lose on a $500 US client payment to India via PayPal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With 4.40% + $0.30 transaction fees ($22.30) plus an illustrative 4% FX spread (~$20.00), total hidden + visible costs can reach roughly $42.30 (around 8.46%), leaving ~\u20b942,100 instead of ~\u20b946,000 at \u20b992/USD."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does PayPal India charge GST on its transaction fees?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PayPal India may apply 18% GST on the PayPal service fee component itself (not on your full invoice). If you are registered under GST for export of services (LUT), consult your CA regarding FIRC and input credit."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body id="home" data-page="fee-calc" data-default-platform="paypal" data-default-mode="breakdown" data-paypal-preset="india_export" data-paypal-convert="4" data-default-payout="INR">
+<header>
+  <div class="wrap top">
+    <a href="index.html" class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>FeeLedger</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Calculator</a>
+      <div class="nav-drop">
+        <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">Tools <span aria-hidden="true">▾</span></button>
+        <div class="nav-drop-menu" hidden><a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html" aria-current="page">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a><a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a></div>
+      </div>
+      <a href="platform-comparison.html">Compare</a>
+      <a href="invoice-generator.html">Invoice</a>
+    </nav>
+    <div class="header-actions">
+      <label class="currency" title="Display currency"><span aria-hidden="true">◎</span><select id="currency" aria-label="Display currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="INR">INR</option></select></label>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
+    </div>
+  </div>
+</header>
+<div class="ad-slot"><!-- AdSense Slot: Below Header --></div>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="mini-line"></span> INDIA FREELANCER TOOL</div>
+    <h1>PayPal fees India &amp;<br><em>INR payout calculator.</em></h1>
+    <p>Pre-loaded with PayPal India’s 4.40% + $0.30 international rate, editable FX spread, and live USD-to-INR bank payout estimate.</p>
+  </div>
+  <div class="art" aria-hidden="true"><div class="paper back"></div><div class="paper front"><b>INVOICE</b><span class="artline"></span><span class="artline short"></span><div class="paperfoot"><small>TOTAL</small><strong>$$$</strong></div></div><span class="coin">$</span><i class="spark">✦</i><i class="spark small">✧</i></div>
+</section>
+<div class="workspace">
+  <section class="card config" aria-labelledby="config-title">
+    <h2 id="config-title"><span class="section-icon" aria-hidden="true">☷</span> Calculator settings</h2>
+    <div class="mode" role="group" aria-label="Calculation mode">
+      <button type="button" data-mode="reverse" aria-pressed="true" aria-label="Reverse Quote (What to Charge)"><span aria-hidden="true">↗</span> Reverse quote</button>
+      <button type="button" data-mode="breakdown" aria-pressed="false" aria-label="Fee Breakdown (What You Keep)"><span aria-hidden="true">≡</span> Fee breakdown</button>
+    </div>
+    <label for="amount" id="amount-label">Desired take-home amount</label>
+    <div class="money-input"><span id="amount-symbol">$</span><input id="amount" type="number" value="500" min="0" step=".01" inputmode="decimal"></div>
+    <div class="quick-amounts" id="quick-amounts" aria-label="Quick amount presets">
+      <button type="button" data-quick="0">$100</button>
+      <button type="button" data-quick="1">$250</button>
+      <button type="button" data-quick="2">$500</button>
+      <button type="button" data-quick="3">$1,000</button>
+    </div>
+    <div id="fx-box" hidden>
+      <label for="fx-rate">Exchange rate (1 USD =)</label>
+      <div class="field"><input id="fx-rate" type="number" min="0.000001" step="any" inputmode="decimal" aria-describedby="fx-unit fx-status"><span id="fx-unit"></span></div>
+      <small id="fx-status" class="fx-status">Loading live rate…</small>
+    </div>
+    <p class="label">Platform</p>
+    <div class="platforms" role="group" aria-label="Platform">
+      <button type="button" data-platform="upwork" aria-pressed="true"><b class="up">up</b>Upwork</button>
+      <button type="button" data-platform="fiverr"><b class="fi">fi<span>.</span></b>Fiverr</button>
+      <button type="button" data-platform="paypal"><b class="pp">P</b>PayPal</button>
+      <button type="button" data-platform="custom"><b class="custom">⚙</b>Custom</button>
+    </div>
+    <div class="settings" data-settings="upwork">
+      <div class="rate-label"><label for="up-rate">Service fee</label><output id="rate-read" for="up-rate">10%</output></div>
+      <input id="up-rate" type="range" min="0" max="15" step=".1" value="10">
+      <div class="range-ends"><span>0%</span><span>15%</span></div>
+      <label for="up-withdraw">Withdrawal fee</label>
+      <div class="field"><span data-cur-symbol>$</span><input id="up-withdraw" type="number" min="0" step=".01" value="0" inputmode="decimal"></div>
+      <div class="presets">
+        <button type="button" data-preset="0.99" data-fee-label="Local bank ·" data-usd-cents="99">Local bank · $0.99</button>
+        <button type="button" data-preset="2" data-fee-label="Payoneer ·" data-usd-cents="200">Payoneer · $2</button>
+      </div>
+    </div>
+    <div class="settings" data-settings="fiverr" hidden>
+      <p>Seller commission <strong>20%</strong></p>
+      <label for="fv-withdraw">Withdrawal method</label>
+      <select id="fv-withdraw">
+        <option value="0" data-fee-label="PayPal ·" data-usd-cents="0">PayPal · $0</option>
+        <option value="1" data-fee-label="Bank transfer ·" data-usd-cents="100">Bank transfer · $1</option>
+        <option value="3" data-fee-label="Payoneer ·" data-usd-cents="300">Payoneer · $3</option>
+      </select>
+      <label for="fv-convert">Currency conversion markup (%)</label>
+      <input id="fv-convert" type="number" value="0" min="0" step=".01">
+    </div>
+    <div class="settings" data-settings="paypal" hidden>
+      <label for="pp-rate">PayPal fee preset</label>
+      <select id="pp-rate">
+        <option value="checkout" data-fee-label="US Checkout / Invoicing · 3.49% +" data-usd-cents="49">US Checkout / Invoicing · 3.49% + $0.49</option>
+        <option value="goods">US Standard Goods &amp; Services · 2.99%</option>
+        <option value="card" data-fee-label="US Credit / Debit Card · 2.99% +" data-usd-cents="49">US Credit / Debit Card · 2.99% + $0.49</option>
+        <option value="india_export" data-fee-label="India Export (International) · 4.40% +" data-usd-cents="30">India Export (International) · 4.40% + $0.30</option>
+      </select>
+      <label class="check" id="pp-cross-wrap"><input type="checkbox" id="pp-cross"> International client surcharge (+1.50%)</label>
+      <label for="pp-convert">Currency conversion markup (%)</label>
+      <input type="number" id="pp-convert" min="0" step=".01" value="0">
+    </div>
+    <div class="settings" data-settings="custom" hidden>
+      <label for="custom-rate">Percentage fee (%)</label>
+      <input id="custom-rate" type="number" min="0" step=".01" value="5">
+      <label for="custom-fixed">Fixed transaction fee</label>
+      <div class="field"><span data-cur-symbol>$</span><input id="custom-fixed" type="number" min="0" step=".01" value="0"></div>
+    </div>
+    <p id="error" role="alert"></p>
+  </section>
+  <section class="card receipt" aria-label="Quote summary">
+    <div class="receipt-head">
+      <div class="receipt-meta"><span><i aria-hidden="true">▤</i> QUOTE SUMMARY</span><span class="platform-tag" id="receipt-platform">Upwork</span></div>
+      <p id="result-label">Gross quote needed</p>
+      <output id="result-amount" aria-live="polite">$555.56</output>
+    </div>
+    <div class="receipt-body">
+      <div class="ledger">
+        <div><span>Gross quote</span><b id="gross">$555.56</b></div>
+        <div><span id="percent-label">Percentage fee (10%)</span><b id="percent">−$55.56</b></div>
+        <div><span>Fixed fee</span><b id="fixed">$0.00</b></div>
+        <div><span>Withdrawal fee</span><b id="withdrawal">$0.00</b></div>
+        <div><span>Total fees</span><b id="total-fees">−$55.56</b></div>
+        <div class="net"><strong>Net take-home</strong><b id="net">$500.00</b></div>
+      </div>
+      <div id="allocation">
+        <div class="bar"><div id="keep-bar"></div></div>
+        <div class="legend"><span><i></i>You keep <b id="keep-share">90%</b></span><span><i></i>Fees <b id="fee-share">10%</b></span></div>
+      </div>
+      <div class="local-payout" id="local-payout-box">
+        <div class="local-payout-head">
+          <span>Local bank payout estimate</span>
+          <select id="payout-currency" aria-label="Local payout currency"><option value="INR" selected>INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option></select>
+        </div>
+        <div class="local-payout-val">
+          <strong id="local-payout-amount">₹46,000.00</strong>
+          <small id="local-payout-note">At live mid-market rate (before bank FX spread)</small>
+        </div>
+      </div>
+      <button type="button" id="copy"><span aria-hidden="true">▢</span> Copy quote summary</button>
+    </div>
+  </section>
+</div>
+<span id="toast" role="status" hidden>Copied!</span>
+<div class="ad-slot"><!-- AdSense Slot: Below Results --></div>
+<section id="comparison" class="comparison card">
+  <div class="comparison-title">
+    <h2>Visual platform comparison</h2>
+    <p id="comparison-heading">Compare the same amount across Direct Client, PayPal, Upwork, and Fiverr.</p>
+  </div>
+  <div class="visual-bars" id="visual-bars">
+    <div class="vbar-row">
+      <div class="vbar-head"><span><strong>Direct client</strong> <small>(0% platform fee)</small></span><b id="vbar-val-direct">$500.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-direct" id="vbar-fill-direct" style="width:100%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-direct">Keep 100.0% · $0.00 fee</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><b class="pp">P</b> <strong>PayPal US Invoice</strong> <small>(3.49% + <span id="comp-fixed">$0.49</span>)</small></span><b id="vbar-val-paypal">$518.59</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-paypal" id="vbar-fill-paypal" style="width:96%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-paypal">Keep 96.4% · $18.59 fee</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><b class="up">up</b> <strong>Upwork</strong> <small>(10% standard example)</small></span><b id="vbar-val-upwork">$555.56</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-upwork" id="vbar-fill-upwork" style="width:90%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-upwork">Keep 90.0% · $55.56 fee</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><b class="fi">fi<span>.</span></b> <strong>Fiverr</strong> <small>(20% seller commission)</small></span><b id="vbar-val-fiverr">$625.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-fiverr" id="vbar-fill-fiverr" style="width:80%"></div></div>
+      <div class="vbar-meta" id="vbar-meta-fiverr">Keep 80.0% · $125.00 fee</div>
+    </div>
+  </div>
+  <p class="comparison-note">Standard platform commission examples only. Withdrawal fees, currency spreads, and income taxes are excluded from this quick comparison.</p>
+</section>
+<article class="guide">
+  <section>
+    <h2>How PayPal fees work for Indian freelancers (USD to INR)</h2>
+    <p>When an Indian freelancer receives an international payment in USD through PayPal, two separate costs reduce the final INR credited to your bank account:</p>
+    <ol>
+      <li><strong>International transaction fee:</strong> Standard published rate of <strong>4.40% + $0.30 USD</strong> fixed fee (varies by currency and merchant volume).</li>
+      <li><strong>Currency conversion spread:</strong> PayPal India automatically sweeps funds to your Indian bank in INR using PayPal’s retail conversion rate, which typically includes a <strong>3%–4%</strong> spread over the mid-market rate.</li>
+    </ol>
+    <p><strong>Formula (USD to INR):</strong> <code>Effective INR = [Gross USD × (1 − 0.044 − FX Spread) − $0.30] × Mid-Market INR Rate</code></p>
+    <h3>Practical India example · $500 US client invoice (at 1 USD = ₹92)</h3>
+    <ul>
+      <li><strong>Mid-market value of $500:</strong> ₹46,000.00</li>
+      <li><strong>PayPal 4.40% + $0.30 fee:</strong> $22.30 (~₹2,051.60)</li>
+      <li><strong>Typical 4% FX conversion spread:</strong> ~$20.00 (~₹1,840.00)</li>
+      <li><strong>Estimated INR in Indian bank:</strong> ~<strong>₹42,108</strong> (effective total cost ~8.46%)</li>
+    </ul>
+    <p>Use the <strong>Currency conversion markup (%)</strong> box above (pre-set to 4% for realism—set it to 0% to see transaction fee only) and check the <strong>Local bank payout estimate</strong> in INR right inside the receipt card.</p>
+    <p class="sources">Official sources · <a href="https://www.paypal.com/in/webapps/mpp/paypal-fees">PayPal India commercial &amp; international fees</a> · <a href="https://www.paypal.com/in/webapps/mpp/ua/useragreement-full">PayPal India User Agreement</a></p>
+  </section>
+  <section id="faq"><h2>Frequently asked questions</h2>
+<details><summary>How much does PayPal India charge freelancers for international payments?</summary><p>PayPal India’s published standard rate for receiving international commercial payments in USD is 4.40% + a $0.30 USD fixed fee, plus a currency conversion spread (commonly around 3%–4% above the base exchange rate) when funds auto-withdraw to your Indian bank account in INR.</p></details>
+<details><summary>Why do I receive less INR than the Google USD-to-INR rate?</summary><p>Indian PayPal accounts automatically convert received USD into INR and withdraw it to your linked Indian bank account. PayPal applies a currency conversion markup on top of the wholesale exchange rate—often reducing your effective INR rate by ₹3 to ₹4 per dollar.</p></details>
+<details><summary>How much do I lose on a $500 US client payment to India via PayPal?</summary><p>With 4.40% + $0.30 transaction fees ($22.30) plus an illustrative 4% FX spread (~$20.00), total hidden + visible costs can reach roughly $42.30 (around 8.46%), leaving ~₹42,100 instead of ~₹46,000 at ₹92/USD.</p></details>
+<details><summary>Does PayPal India charge GST on its transaction fees?</summary><p>PayPal India may apply 18% GST on the PayPal service fee component itself (not on your full invoice). If you are registered under GST for export of services (LUT), consult your CA regarding FIRC and input credit.</p></details>
+</section>
+</article>
+</main>
+<footer>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">FeeLedger</a>
+      <p>Independent calculators and free financial tools for freelancers worldwide. All calculations run locally in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Fee Calculators</h3>
+      <a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Freelancer Tools</h3>
+      <a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Site Info</h3>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="terms.html">Terms &amp; disclaimer</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>Estimates are for planning purposes only. Platform fees and exchange rates vary by account, payment method, currency, and region. Verify current rates on your provider’s official site before quoting.</p>
+  </div>
+</footer>
+</body>
+</html>

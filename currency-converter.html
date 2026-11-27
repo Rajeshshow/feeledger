@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Freelancer Currency Converter & FX Spread Calculator | FeeLedger</title>
+  <meta name="description" content="Convert USD, INR, EUR, GBP, CAD, and AUD at live daily rates and compare hidden currency conversion losses across PayPal, bank wire, and low-cost transfers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Freelancer Currency Converter & FX Spread Calculator | FeeLedger">
+  <meta property="og:description" content="Convert USD, INR, EUR, GBP, CAD, and AUD at live daily rates and compare hidden currency conversion losses across PayPal, bank wire, and low-cost transfers.">
+  <link rel="canonical" href="https://yourdomain.com/currency-converter.html">
+  <meta property="og:url" content="https://yourdomain.com/currency-converter.html">
+  <meta name="theme-color" content="#103c30">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
+  <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "FeeLedger Freelancer Currency Converter",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where do the live exchange rates come from?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "FeeLedger fetches live daily reference exchange rates from open public APIs (Frankfurter / ExchangeRate-API). If offline, built-in fallback estimates are used and you can type any custom rate directly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my bank or PayPal rate lower than the mid-market rate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The mid-market rate is the wholesale rate banks trade at. Payment platforms like PayPal typically add a 3%\u20134% FX spread, traditional bank wires often add 2%\u20133.5%, and low-cost transfer services usually charge 0.4%\u20131%."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does a 4% currency spread cost on $1,000?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At 1 USD = \u20b992, $1,000 equals \u20b992,000 at mid-market. A 4% hidden currency spread cuts your rate to \u20b988.32\u2014costing you \u20b93,680 on a single payout before transaction fees."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I test my bank\u2019s exact conversion rate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Edit the Exchange Rate box directly or adjust the FX spread percentage to compare your bank\u2019s rate against the live mid-market payout."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body id="home" data-page="fx-calc">
+<header>
+  <div class="wrap top">
+    <a href="index.html" class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>FeeLedger</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Calculator</a>
+      <div class="nav-drop">
+        <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">Tools <span aria-hidden="true">▾</span></button>
+        <div class="nav-drop-menu" hidden><a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a><a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html" aria-current="page">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a></div>
+      </div>
+      <a href="platform-comparison.html">Compare</a>
+      <a href="invoice-generator.html">Invoice</a>
+    </nav>
+    <div class="header-actions">
+      
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
+    </div>
+  </div>
+</header>
+<div class="ad-slot"><!-- AdSense Slot: Below Header --></div>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="mini-line"></span> CROSS-BORDER PAYOUTS</div>
+    <h1>Freelancer currency<br><em>converter &amp; FX spread.</em></h1>
+    <p>See live mid-market conversions and uncover how much hidden exchange-rate markup costs you on international client payments.</p>
+  </div>
+</section>
+<div class="workspace">
+  <section class="card config" aria-labelledby="fx-title">
+    <h2 id="fx-title"><span class="section-icon" aria-hidden="true">☷</span> Conversion inputs</h2>
+    <label for="cc-amount" style="margin-top:16px;">Amount to convert</label>
+    <div class="money-input"><span id="cc-from-sym">$</span><input id="cc-amount" type="number" value="1000" min="0" step=".01" inputmode="decimal"></div>
+    <div class="quick-amounts" id="cc-quick" aria-label="Quick amount presets">
+      <button type="button" data-cc-quick="0">$100</button>
+      <button type="button" data-cc-quick="1">$500</button>
+      <button type="button" data-cc-quick="2">$1,000</button>
+      <button type="button" data-cc-quick="3">$5,000</button>
+    </div>
+    <div class="two-col" style="align-items:end;">
+      <div>
+        <label for="cc-from">From currency</label>
+        <select id="cc-from"><option value="USD" selected>USD — US Dollar</option><option value="INR">INR — Indian Rupee</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="CAD">CAD — Canadian Dollar</option><option value="AUD">AUD — Australian Dollar</option></select>
+      </div>
+      <div>
+        <label for="cc-to">To currency</label>
+        <select id="cc-to"><option value="INR" selected>INR — Indian Rupee</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="CAD">CAD — Canadian Dollar</option><option value="AUD">AUD — Australian Dollar</option></select>
+      </div>
+    </div>
+    <div class="fx-actions-row">
+      <button type="button" id="cc-swap" class="swap-btn">⇄ Swap currencies</button>
+      <button type="button" id="cc-reset-rate" class="swap-btn" hidden>↺ Reset live rate</button>
+    </div>
+    <div class="two-col" style="margin-top:14px;">
+      <div>
+        <label for="cc-rate-input" id="cc-rate-label">Exchange rate (1 USD =)</label>
+        <div class="field"><input id="cc-rate-input" type="number" min="0.000001" step="any" inputmode="decimal"><span id="cc-rate-unit">INR</span></div>
+      </div>
+      <div>
+        <label for="cc-spread">Compare FX spread (%)</label>
+        <input id="cc-spread" type="number" value="4" min="0" max="30" step=".1">
+      </div>
+    </div>
+    <small id="cc-status" class="fx-status">Loading live rates…</small>
+    <p id="cc-error" class="err-msg" role="alert" hidden></p>
+  </section>
+  <section class="card receipt" aria-label="Converted payout">
+    <div class="receipt-head">
+      <div class="receipt-meta"><span><i aria-hidden="true">▤</i> CONVERTED PAYOUT</span><span class="platform-tag" id="cc-pair">USD → INR</span></div>
+      <p id="cc-rate-line">1 USD = 92.0000 INR</p>
+      <output id="cc-result" aria-live="polite">₹92,000.00</output>
+      <small id="cc-inverse-line" class="receipt-subnote">1 INR = 0.010870 USD</small>
+    </div>
+    <div class="receipt-body">
+      <div class="ledger">
+        <div><span>Mid-market value (0% spread)</span><b id="cc-mid">₹92,000.00</b></div>
+        <div><span id="cc-custom-label">After 4% FX spread</span><b id="cc-after-spread">₹88,320.00</b></div>
+        <div><span>Hidden FX loss</span><b id="cc-loss" class="warn-val">−₹3,680.00</b></div>
+        <div class="net"><strong>Effective rate after spread</strong><b id="cc-eff-rate">88.3200 INR</b></div>
+      </div>
+      <button type="button" id="cc-copy" class="copy-btn"><span aria-hidden="true">▢</span> Copy conversion summary</button>
+    </div>
+  </section>
+</div>
+<span id="toast" role="status" hidden>Copied!</span>
+<section class="comparison card">
+  <div class="comparison-title">
+    <h2>Typical FX markup comparison</h2>
+    <p id="cc-bar-heading">See how different retail exchange spreads reduce your converted payout on the same amount.</p>
+  </div>
+  <div class="visual-bars">
+    <div class="vbar-row">
+      <div class="vbar-head"><span><strong>Mid-market rate</strong> <small>(0% spread benchmark)</small></span><b id="cc-bar-val-0">₹92,000.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-direct" id="cc-bar-fill-0" style="width:100%"></div></div>
+      <div class="vbar-meta" id="cc-bar-meta-0">100.0% of wholesale value · ₹0.00 spread</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><strong>Low-cost FX transfer</strong> <small>(~0.6% typical spread)</small></span><b id="cc-bar-val-1">₹91,448.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-paypal" id="cc-bar-fill-1" style="width:99.4%"></div></div>
+      <div class="vbar-meta" id="cc-bar-meta-1">99.4% of value · −₹552.00 spread</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><strong>Traditional bank wire</strong> <small>(~2.5% typical spread)</small></span><b id="cc-bar-val-2">₹89,700.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-upwork" id="cc-bar-fill-2" style="width:97.5%"></div></div>
+      <div class="vbar-meta" id="cc-bar-meta-2">97.5% of value · −₹2,300.00 spread</div>
+    </div>
+    <div class="vbar-row">
+      <div class="vbar-head"><span><strong>PayPal retail FX</strong> <small>(~4.0% typical spread)</small></span><b id="cc-bar-val-3">₹88,320.00</b></div>
+      <div class="vbar-track"><div class="vbar-fill vbar-fiverr" id="cc-bar-fill-3" style="width:96%"></div></div>
+      <div class="vbar-meta" id="cc-bar-meta-3">96.0% of value · −₹3,680.00 spread</div>
+    </div>
+  </div>
+</section>
+<div class="ad-slot"><!-- AdSense Slot: Below Results --></div>
+<article class="guide">
+  <section>
+    <h2>How FX spread math works</h2>
+    <p><code>Effective Rate = Mid-Market Rate × (1 − Spread %)</code><br>
+    <code>Hidden FX Cost = (Amount × Mid-Market Rate) − (Amount × Effective Rate)</code></p>
+    <h3>Example · $1,000 USD to INR</h3>
+    <p>At a mid-market rate of ₹92.00/USD, $1,000 is worth ₹92,000. A 4% FX spread lowers your rate to ₹88.32/USD, costing ₹3,680 invisibly even if a platform advertises "zero transfer fee." Compare with our <a href="paypal-fee-calculator-india.html">PayPal Fees India Calculator</a>.</p>
+    <p class="sources">Rate sources · <a href="https://frankfurter.dev/">Frankfurter API (ECB data)</a> · <a href="https://www.exchangerate-api.com/">ExchangeRate-API Open Access</a></p>
+  </section>
+  <section id="faq"><h2>Frequently asked questions</h2>
+<details><summary>Where do the live exchange rates come from?</summary><p>FeeLedger fetches live daily reference exchange rates from open public APIs (Frankfurter / ExchangeRate-API). If offline, built-in fallback estimates are used and you can type any custom rate directly.</p></details>
+<details><summary>Why is my bank or PayPal rate lower than the mid-market rate?</summary><p>The mid-market rate is the wholesale rate banks trade at. Payment platforms like PayPal typically add a 3%–4% FX spread, traditional bank wires often add 2%–3.5%, and low-cost transfer services usually charge 0.4%–1%.</p></details>
+<details><summary>How much does a 4% currency spread cost on $1,000?</summary><p>At 1 USD = ₹92, $1,000 equals ₹92,000 at mid-market. A 4% hidden currency spread cuts your rate to ₹88.32—costing you ₹3,680 on a single payout before transaction fees.</p></details>
+<details><summary>Can I test my bank’s exact conversion rate?</summary><p>Yes. Edit the Exchange Rate box directly or adjust the FX spread percentage to compare your bank’s rate against the live mid-market payout.</p></details>
+</section>
+</article>
+</main>
+<footer>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">FeeLedger</a>
+      <p>Independent calculators and free financial tools for freelancers worldwide. All calculations run locally in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Fee Calculators</h3>
+      <a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Freelancer Tools</h3>
+      <a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Site Info</h3>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="terms.html">Terms &amp; disclaimer</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>Estimates are for planning purposes only. Platform fees and exchange rates vary by account, payment method, currency, and region. Verify current rates on your provider’s official site before quoting.</p>
+  </div>
+</footer>
+</body>
+</html>

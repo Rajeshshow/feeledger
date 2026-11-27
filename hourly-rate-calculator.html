@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Freelance Hourly Rate Calculator (Goal, Taxes & Fees) | FeeLedger</title>
+  <meta name="description" content="Calculate your ideal freelance hourly and day rate based on annual income goals, billable hours, vacation weeks, business expenses, taxes, and platform fees.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Freelance Hourly Rate Calculator (Goal, Taxes & Fees) | FeeLedger">
+  <meta property="og:description" content="Calculate your ideal freelance hourly and day rate based on annual income goals, billable hours, vacation weeks, business expenses, taxes, and platform fees.">
+  <link rel="canonical" href="https://yourdomain.com/hourly-rate-calculator.html">
+  <meta property="og:url" content="https://yourdomain.com/hourly-rate-calculator.html">
+  <meta name="theme-color" content="#103c30">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
+  <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "FeeLedger Freelance Hourly Rate Calculator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I calculate my freelance hourly rate from a target annual income?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Add your target net annual income and yearly business expenses, gross it up for your estimated tax rate and platform fee percentage, then divide by your true annual billable hours (not total working hours)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many hours per week are actually billable for a freelancer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most full-time freelancers bill 20 to 30 hours per week, because the remaining 10 to 20 hours go toward client proposals, admin, revisions, accounting, and marketing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does switching between USD and INR convert my income goal automatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Switching currency in the top bar automatically converts your desired annual income and monthly expenses using the live exchange rate (with an editable rate field so you can adjust it anytime)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I convert my hourly rate into a day rate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Multiply your recommended hourly rate by your typical billable hours per day (commonly 6 to 8 hours). Our calculator shows an 8-hour day rate automatically."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body id="home" data-page="hourly-calc">
+<header>
+  <div class="wrap top">
+    <a href="index.html" class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>FeeLedger</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Calculator</a>
+      <div class="nav-drop">
+        <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">Tools <span aria-hidden="true">▾</span></button>
+        <div class="nav-drop-menu" hidden><a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a><a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html" aria-current="page">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a></div>
+      </div>
+      <a href="platform-comparison.html">Compare</a>
+      <a href="invoice-generator.html">Invoice</a>
+    </nav>
+    <div class="header-actions">
+      <label class="currency" title="Display currency"><span aria-hidden="true">◎</span><select id="currency" aria-label="Display currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="INR">INR</option></select></label>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
+    </div>
+  </div>
+</header>
+<div class="ad-slot"><!-- AdSense Slot: Below Header --></div>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="mini-line"></span> PRICING STRATEGY</div>
+    <h1>Freelance hourly<br><em>rate calculator.</em></h1>
+    <p>Turn your annual take-home income goal into a realistic hourly and day rate—accounting for non-billable time, expenses, taxes, and platform fees.</p>
+  </div>
+</section>
+<div class="workspace">
+  <section class="card config" aria-labelledby="hr-title">
+    <h2 id="hr-title"><span class="section-icon" aria-hidden="true">☷</span> Income &amp; workload inputs</h2>
+    <label for="hr-income" style="margin-top:16px;">Desired annual net income</label>
+    <div class="money-input"><span data-cur-symbol>$</span><input id="hr-income" type="number" value="60000" min="0" step="100" inputmode="decimal"></div>
+    <div class="quick-amounts" id="hr-quick" aria-label="Quick annual income presets">
+      <button type="button" data-hr-quick="0">$30,000</button>
+      <button type="button" data-hr-quick="1">$60,000</button>
+      <button type="button" data-hr-quick="2">$90,000</button>
+      <button type="button" data-hr-quick="3">$120,000</button>
+    </div>
+    <div id="hr-fx-box" class="inline-fx-box" hidden>
+      <label for="hr-fx-rate">Exchange rate (1 USD =)</label>
+      <div class="field"><input id="hr-fx-rate" type="number" min="0.000001" step="any" inputmode="decimal"><span id="hr-fx-unit">INR</span></div>
+      <small id="hr-fx-status" class="fx-status">Loading live rate…</small>
+    </div>
+    <label for="hr-expenses" style="margin-top:14px;">Monthly business expenses (software, internet, gear)</label>
+    <div class="field"><span data-cur-symbol>$</span><input id="hr-expenses" type="number" value="300" min="0" step="10" inputmode="decimal"></div>
+    <div class="two-col">
+      <div>
+        <label for="hr-hours">Billable hours / week</label>
+        <input id="hr-hours" type="number" value="25" min="1" max="80" step="1">
+      </div>
+      <div>
+        <label for="hr-weeks-off">Weeks off / year (vacation + sick)</label>
+        <input id="hr-weeks-off" type="number" value="4" min="0" max="51" step="1">
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <label for="hr-tax">Estimated tax reserve (%)</label>
+        <input id="hr-tax" type="number" value="20" min="0" max="60" step="1">
+      </div>
+      <div>
+        <label for="hr-fee">Avg. platform / payment fee (%)</label>
+        <input id="hr-fee" type="number" value="10" min="0" max="40" step=".5">
+      </div>
+    </div>
+    <p id="hr-error" class="err-msg" role="alert" hidden></p>
+  </section>
+  <section class="card receipt" aria-label="Hourly rate summary">
+    <div class="receipt-head">
+      <div class="receipt-meta"><span><i aria-hidden="true">▤</i> TARGET RATE</span><span class="platform-tag" id="hr-cur-tag">USD</span></div>
+      <p>Recommended hourly rate</p>
+      <output id="hr-result" aria-live="polite">$75.71/hr</output>
+    </div>
+    <div class="receipt-body">
+      <div class="ledger">
+        <div><span>Day rate (8 billable hrs)</span><b id="hr-day">$605.68</b></div>
+        <div><span>Billable hours per year</span><b id="hr-annual-hours">1,200 hrs</b></div>
+        <div><span>Annual gross revenue needed</span><b id="hr-gross">$90,857.14</b></div>
+        <div><span>Annual business expenses</span><b id="hr-exp-year">$3,600.00</b></div>
+        <div><span>Estimated tax &amp; platform fees</span><b id="hr-deductions">$27,257.14</b></div>
+        <div class="net"><strong>Target net income / month</strong><b id="hr-monthly-net">$5,000.00</b></div>
+      </div>
+      <button type="button" id="hr-copy" class="copy-btn"><span aria-hidden="true">▢</span> Copy rate breakdown</button>
+    </div>
+  </section>
+</div>
+<span id="toast" role="status" hidden>Copied!</span>
+<div class="ad-slot"><!-- AdSense Slot: Below Results --></div>
+<article class="guide">
+  <section>
+    <h2>Freelance hourly rate formula</h2>
+    <p><code>Annual Billable Hours = Billable Hours/Week × (52 − Weeks Off)</code><br>
+    <code>Gross Revenue Needed = (Desired Net Income + Annual Expenses) ÷ (1 − Tax Rate − Platform Fee Rate)</code><br>
+    <code>Minimum Hourly Rate = Gross Revenue Needed ÷ Annual Billable Hours</code></p>
+    <h3>Worked example</h3>
+    <p>Suppose you want <strong>$60,000/year</strong> net, spend <strong>$3,600/year</strong> on tools, set aside <strong>20%</strong> for taxes and <strong>10%</strong> for platform fees (30% combined), and bill <strong>25 hours/week</strong> for <strong>48 weeks</strong> (1,200 billable hours). You must gross $63,600 ÷ 0.70 = <strong>$90,857/year</strong>, which equals <strong>$75.71/hour</strong>.</p>
+    <p class="sources">Related tools · <a href="upwork-fee-calculator.html">Upwork Fee Calculator</a> · <a href="reverse-fee-calculator.html">Reverse Fee Calculator</a> · <a href="invoice-generator.html">Free Invoice Generator</a></p>
+  </section>
+  <section id="faq"><h2>Frequently asked questions</h2>
+<details><summary>How do I calculate my freelance hourly rate from a target annual income?</summary><p>Add your target net annual income and yearly business expenses, gross it up for your estimated tax rate and platform fee percentage, then divide by your true annual billable hours (not total working hours).</p></details>
+<details><summary>How many hours per week are actually billable for a freelancer?</summary><p>Most full-time freelancers bill 20 to 30 hours per week, because the remaining 10 to 20 hours go toward client proposals, admin, revisions, accounting, and marketing.</p></details>
+<details><summary>Does switching between USD and INR convert my income goal automatically?</summary><p>Yes. Switching currency in the top bar automatically converts your desired annual income and monthly expenses using the live exchange rate (with an editable rate field so you can adjust it anytime).</p></details>
+<details><summary>How do I convert my hourly rate into a day rate?</summary><p>Multiply your recommended hourly rate by your typical billable hours per day (commonly 6 to 8 hours). Our calculator shows an 8-hour day rate automatically.</p></details>
+</section>
+</article>
+</main>
+<footer>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">FeeLedger</a>
+      <p>Independent calculators and free financial tools for freelancers worldwide. All calculations run locally in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Fee Calculators</h3>
+      <a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Freelancer Tools</h3>
+      <a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Site Info</h3>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="terms.html">Terms &amp; disclaimer</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>Estimates are for planning purposes only. Platform fees and exchange rates vary by account, payment method, currency, and region. Verify current rates on your provider’s official site before quoting.</p>
+  </div>
+</footer>
+</body>
+</html>

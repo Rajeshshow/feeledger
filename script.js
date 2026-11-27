@@ -1,0 +1,1364 @@
+"use strict";
+
+(() => {
+  const byId = id => document.getElementById(id);
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const set = (id, value) => { const el = byId(id); if (el) el.textContent = value; };
+
+  const currencies = { USD: "$", EUR: "€", GBP: "£", CAD: "C$", AUD: "A$", INR: "₹" };
+  const names = { upwork: "Upwork", fiverr: "Fiverr", paypal: "PayPal", custom: "Custom" };
+  const fxRates = { USD: 1, EUR: 0.92, GBP: 0.79, CAD: 1.38, AUD: 1.53, INR: 92 };
+  // Per-currency global source and date: each currency keeps its own source and exact API date.
+  const globalFxSources = { USD: "live", EUR: "fallback", GBP: "fallback", CAD: "fallback", AUD: "fallback", INR: "fallback" };
+  const globalFxDates = { USD: "", EUR: "", GBP: "", CAD: "", AUD: "", INR: "" };
+  let liveState = "loading"; // "loading" | "done"
+  const liveListeners = [];
+
+  // ---------------------------------------------------------------------------
+  // 1. Shared Exact Integer-Cent Arithmetic (used across Fee Calc & Comparison)
+  // ---------------------------------------------------------------------------
+  const RATE_UNIT = 1000000n;
+  const WHOLE_RATE = 100n * RATE_UNIT;
+
+  // Round a non-negative rational numerator/denominator to nearest integer (halves up).
+  function nearest(numerator, denominator) {
+    return (2n * numerator + denominator) / (2n * denominator);
+  }
+
+  // Parse a non-negative decimal string into BigInt scaled by 10^precision.
+  function parseScaledDecimal(raw, precision, label, optional = false, badInput = false) {
+    const value = raw.trim();
+    if (!value && optional && !badInput) return 0n;
+    const match = /^(\d*)(?:\.(\d*))?$/.exec(value);
+    if (!match || !(match[1] || match[2]) || (match[2] || "").length > precision) {
+      throw new Error(`Enter a non-negative ${label} with up to ${precision} decimal places.`);
+    }
+    return BigInt(match[1] + (match[2] || "").padEnd(precision, "0"));
+  }
+
+  // Shared core calculation engine: fees rounded to nearest cent FIRST, then net = gross - fees.
+  function calculatePlatformTotals(amountCents, mode, { rate, fixed, withdraw }) {
+    const gross = mode === "reverse"
+      ? nearest((amountCents + fixed + withdraw) * WHOLE_RATE, WHOLE_RATE - rate)
+      : amountCents;
+    const percentageFee = nearest(gross * rate, WHOLE_RATE);
+    const fees = percentageFee + fixed + withdraw;
+    return { gross, percentageFee, fixed, withdraw, fees, net: gross - fees };
+  }
+
+  function formatMoneyCents(cents, currency) {
+    const absolute = cents < 0n ? -cents : cents;
+    const major = (absolute / 100n).toLocaleString(currency === "INR" ? "en-IN" : "en-US");
+    return (cents < 0n ? "−" : "") + (currencies[currency] || "$") + major + "." + String(absolute % 100n).padStart(2, "0");
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. Theme Toggle (Light / Dark)
+  // ---------------------------------------------------------------------------
+  const themeBtn = byId("theme-toggle");
+  const themeIcon = byId("theme-icon");
+  function syncThemeIcon() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (themeIcon) themeIcon.textContent = isDark ? "☀" : "☾";
+    if (themeBtn) themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  syncThemeIcon();
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      if (next === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else document.documentElement.removeAttribute("data-theme");
+      try { localStorage.setItem("fl-theme", next); } catch {}
+      syncThemeIcon();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. Tools Dropdown Menu
+  // ---------------------------------------------------------------------------
+  const dropBtn = document.querySelector(".nav-drop-btn");
+  const dropMenu = document.querySelector(".nav-drop-menu");
+  if (dropBtn && dropMenu) {
+    dropBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const open = !dropMenu.hidden;
+      dropMenu.hidden = open;
+      dropBtn.setAttribute("aria-expanded", String(!open));
+    });
+    document.addEventListener("click", () => {
+      if (!dropMenu.hidden) {
+        dropMenu.hidden = true;
+        dropBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. Toast Notification & Clipboard Helper
+  // ---------------------------------------------------------------------------
+  let toastTimer;
+  function notify(message) {
+    const toast = byId("toast");
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+  }
+
+  async function copyTextToClipboard(text) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      notify("Copied!");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0";
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      finally { ta.remove(); }
+      if (ok) notify("Copied!");
+      else window.prompt("Copy summary:", text);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Dual-Source Live Exchange Rate Loader (Timeout covers fetch + res.json())
+  // ---------------------------------------------------------------------------
+  async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    let timer = null;
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        if (controller) controller.abort();
+        reject(new Error("Request timeout"));
+      }, timeoutMs);
+    });
+    try {
+      const work = (async () => {
+        const res = await fetch(url, {
+          cache: "no-store",
+          ...(controller ? { signal: controller.signal } : {})
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      })();
+      return await Promise.race([work, timeoutPromise]);
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+  }
+
+  function normalizeApiDate(rawDate) {
+    if (typeof rawDate !== "string") return "";
+    const trimmed = rawDate.trim();
+    if (!trimmed) return "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+    return trimmed;
+  }
+
+  async function loadLiveRates() {
+    const sources = [
+      {
+        url: "https://api.frankfurter.dev/v1/latest?base=USD",
+        parse: data => ({ rates: data && data.rates, date: normalizeApiDate(data && data.date) })
+      },
+      {
+        url: "https://open.er-api.com/v6/latest/USD",
+        parse: data => ({
+          rates: data && data.rates,
+          date: normalizeApiDate(data && data.time_last_update_utc)
+        })
+      }
+    ];
+    for (const src of sources) {
+      const missingCodes = Object.keys(currencies).filter(c => c !== "USD" && globalFxSources[c] !== "live");
+      if (!missingCodes.length) break;
+      try {
+        const raw = await fetchJsonWithTimeout(src.url, 5000);
+        const parsed = src.parse(raw);
+        if (!parsed.rates) continue;
+        const srcDate = parsed.date || "";
+        for (const code of missingCodes) {
+          const r = parsed.rates[code];
+          if (typeof r === "number" && Number.isFinite(r) && r > 0) {
+            fxRates[code] = Number(r.toFixed(4));
+            globalFxSources[code] = "live";
+            globalFxDates[code] = srcDate;
+          }
+        }
+      } catch {
+        // Timeout or network/JSON error: try next provider
+      }
+    }
+    liveState = "done";
+    liveListeners.forEach(fn => fn());
+  }
+
+  function formatMoneyFloat(val, cur) {
+    const abs = Math.abs(val);
+    const formatted = abs.toLocaleString(cur === "INR" ? "en-IN" : "en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    return (val < 0 ? "−" : "") + (currencies[cur] || "$") + formatted;
+  }
+
+  function formatRateDisplay(rate) {
+    if (!Number.isFinite(rate) || rate <= 0) return "0";
+    const decimals = rate < 1 ? 6 : 4;
+    return Number(rate.toFixed(decimals)).toFixed(decimals);
+  }
+
+  function formatRateInput(rate) {
+    if (!Number.isFinite(rate) || rate <= 0) return "";
+    const decimals = rate < 1 ? 6 : 4;
+    return String(Number(rate.toFixed(decimals)));
+  }
+
+  function roundInputNumber(val) {
+    const rounded = Math.round(val * 100) / 100;
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+  }
+
+  function makeInitialSources() {
+    return { USD: "live", EUR: "fallback", GBP: "fallback", CAD: "fallback", AUD: "fallback", INR: "fallback" };
+  }
+
+  function makeInitialDates() {
+    return { USD: "", EUR: "", GBP: "", CAD: "", AUD: "", INR: "" };
+  }
+
+  function rateStatusLabel(source, rateDate = "") {
+    if (source === "custom") return "Custom rate applied · Editable";
+    if (source === "live") return `Live rate${rateDate ? " (" + rateDate + ")" : ""} · Editable`;
+    if (liveState === "loading") return "Loading live rate… (fallback active)";
+    return "Fallback rate · Editable";
+  }
+
+  const currencySelect = byId("currency");
+  const requestedCurrency = new URLSearchParams(location.search).get("currency");
+  if (currencySelect && Object.hasOwn(currencies, requestedCurrency)) {
+    currencySelect.value = requestedCurrency;
+  }
+
+  const pageType = document.body.dataset.page || "info";
+
+  if (pageType === "info") {
+    if (currencySelect) {
+      currencySelect.addEventListener("change", () => {
+        location.assign("index.html?currency=" + encodeURIComponent(currencySelect.value));
+      });
+    }
+    return;
+  }
+
+  // ===========================================================================
+  // PAGE A: Main & Dedicated Platform Fee Calculators
+  // ===========================================================================
+  if (pageType === "fee-calc") {
+    let mode = document.body.dataset.defaultMode || "reverse";
+    let platform = document.body.dataset.defaultPlatform || "upwork";
+    if (document.body.dataset.paypalPreset && byId("pp-rate")) {
+      byId("pp-rate").value = document.body.dataset.paypalPreset;
+    }
+    if (document.body.dataset.paypalConvert && byId("pp-convert")) {
+      byId("pp-convert").value = document.body.dataset.paypalConvert;
+    }
+
+    let summary = "";
+    const fxRateStrings = { USD: "1", EUR: "0.92", GBP: "0.79", CAD: "1.38", AUD: "1.53", INR: "92" };
+    const rateSources = makeInitialSources();
+    const rateDates = makeInitialDates();
+    const fxInput = byId("fx-rate");
+    const payoutSelect = byId("payout-currency");
+    const manuallyEdited = new Set();
+    let payoutManuallyChosen = false;
+    let currentCurrency = "";
+    let exchange = RATE_UNIT;
+    let userTypedInNonUsd = false;
+    const amounts = new Map();
+    const editableAmounts = ["amount", "up-withdraw", "custom-fixed"];
+
+    function inputValue(id, precision, label, optional = false) {
+      const field = byId(id);
+      return parseScaledDecimal(field.value, precision, label, optional, Boolean(field.validity?.badInput));
+    }
+
+    function remember(id) {
+      try {
+        const cents = inputValue(id, 2, "amount");
+        amounts.set(id, { cents, rate: exchange });
+      } catch {
+        amounts.delete(id);
+      }
+    }
+    editableAmounts.forEach(remember);
+
+    function convertUsd(cents) {
+      return nearest(cents * exchange, RATE_UNIT);
+    }
+
+    function project(id) {
+      const entry = amounts.get(id);
+      if (!entry) return;
+      const local = nearest(entry.cents * exchange, entry.rate);
+      byId(id).value = (local / 100n) + "." + String(local % 100n).padStart(2, "0");
+    }
+
+    function money(cents, curOverride) {
+      return formatMoneyCents(cents, curOverride || currencySelect.value);
+    }
+
+    const percent = rate => String(rate / RATE_UNIT) + (
+      rate % RATE_UNIT ? "." + String(rate % RATE_UNIT).padStart(6, "0").replace(/0+$/, "") : ""
+    ) + "%";
+
+    function setSelection(selector, key, value) {
+      all(selector).forEach(button => {
+        const selected = button.dataset[key] === value;
+        button.classList.toggle("active", selected);
+        button.setAttribute(button.getAttribute("role") === "tab" ? "aria-selected" : "aria-pressed", String(selected));
+      });
+    }
+
+    function getQuickValues(cur) {
+      if (cur === "INR") return [5000, 10000, 25000, 50000];
+      return [100, 250, 500, 1000];
+    }
+
+    function updateQuickButtons(cur) {
+      const vals = getQuickValues(cur);
+      const currentVal = Number(byId("amount").value);
+      all("[data-quick]").forEach((btn, idx) => {
+        const v = vals[idx];
+        btn.dataset.quickVal = String(v);
+        btn.textContent = currencies[cur] + v.toLocaleString(cur === "INR" ? "en-IN" : "en-US");
+        btn.classList.toggle("active", byId("amount").value.trim() !== "" && Math.abs(currentVal - v) < 0.005);
+      });
+    }
+
+    function updateFxStatus(cur) {
+      const statusEl = byId("fx-status");
+      if (!statusEl || cur === "USD") return;
+      statusEl.textContent = rateStatusLabel(rateSources[cur], rateDates[cur]);
+    }
+
+    function updateExchange(cur) {
+      const switched = currentCurrency !== cur;
+      if (switched) {
+        currentCurrency = cur;
+        userTypedInNonUsd = false;
+        if (cur !== "USD" && !manuallyEdited.has(cur) && globalFxSources[cur] === "live") {
+          fxRateStrings[cur] = String(fxRates[cur]);
+          rateSources[cur] = "live";
+          rateDates[cur] = globalFxDates[cur];
+        }
+        fxInput.value = fxRateStrings[cur];
+        if (payoutSelect && !payoutManuallyChosen) {
+          payoutSelect.value = cur === "INR" ? "USD" : "INR";
+        }
+      }
+      byId("fx-box").hidden = cur === "USD";
+      set("fx-unit", cur);
+      updateFxStatus(cur);
+      const next = inputValue("fx-rate", 6, "exchange rate");
+      if (!next) throw new Error("Enter an exchange rate greater than zero.");
+      fxRateStrings[cur] = fxInput.value;
+      editableAmounts.forEach(id => { byId(id).disabled = false; });
+      if (exchange !== next) {
+        exchange = next;
+        editableAmounts.forEach(project);
+      }
+      for (const el of all("[data-usd-cents]")) {
+        const fee = BigInt(el.dataset.usdCents);
+        el.textContent = el.dataset.feeLabel + " " + money(convertUsd(fee));
+      }
+      set("comp-fixed", money(convertUsd(49n)));
+      for (const button of all("[data-preset]")) {
+        const entry = amounts.get("up-withdraw");
+        const active = Boolean(entry && entry.cents * RATE_UNIT === BigInt(button.dataset.usdCents) * entry.rate);
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    }
+
+    function settings() {
+      let rate = 0n, fixed = 0n, withdraw = 0n;
+      const ppCrossWrap = byId("pp-cross-wrap");
+      if (platform === "upwork") {
+        rate = inputValue("up-rate", 6, "service fee");
+        if (rate > 15n * RATE_UNIT) throw new Error("Upwork’s service fee must be between 0% and 15%.");
+        withdraw = inputValue("up-withdraw", 2, "withdrawal fee", true);
+      } else if (platform === "fiverr") {
+        rate = 20n * RATE_UNIT + inputValue("fv-convert", 6, "conversion markup", true);
+        withdraw = convertUsd(inputValue("fv-withdraw", 2, "withdrawal fee"));
+      } else if (platform === "paypal") {
+        const method = byId("pp-rate").value;
+        const isIndiaExport = method === "india_export";
+        if (ppCrossWrap) ppCrossWrap.hidden = isIndiaExport;
+        if (isIndiaExport) byId("pp-cross").checked = false;
+        let baseRate = 2990000n;
+        let baseFixedUsd = 49n;
+        if (method === "checkout") { baseRate = 3490000n; baseFixedUsd = 49n; }
+        else if (method === "goods") { baseRate = 2990000n; baseFixedUsd = 0n; }
+        else if (method === "card") { baseRate = 2990000n; baseFixedUsd = 49n; }
+        else if (isIndiaExport) { baseRate = 4400000n; baseFixedUsd = 30n; }
+        rate = baseRate
+          + (!isIndiaExport && byId("pp-cross").checked ? 1500000n : 0n)
+          + inputValue("pp-convert", 6, "conversion markup", true);
+        fixed = baseFixedUsd ? convertUsd(baseFixedUsd) : 0n;
+      } else {
+        rate = inputValue("custom-rate", 6, "percentage fee");
+        fixed = inputValue("custom-fixed", 2, "fixed fee", true);
+      }
+      if (rate >= WHOLE_RATE && mode === "reverse") {
+        throw new Error("The combined percentage must be below 100% to calculate a reverse quote.");
+      }
+      return { rate, fixed, withdraw };
+    }
+
+    function clearVisualComparison(message) {
+      if (!byId("visual-bars")) return;
+      set("comparison-heading", message || "Enter a valid amount to compare platforms.");
+      for (const key of ["direct", "paypal", "upwork", "fiverr"]) {
+        set("vbar-val-" + key, "—");
+        set("vbar-meta-" + key, "—");
+        const fill = byId("vbar-fill-" + key);
+        if (fill) fill.style.width = "0%";
+      }
+    }
+
+    function updateVisualComparison(amount) {
+      if (!byId("visual-bars")) return;
+      const rows = [
+        ["direct", 0n, 0n],
+        ["paypal", 3490000n, convertUsd(49n)],
+        ["upwork", 10000000n, 0n],
+        ["fiverr", 20000000n, 0n]
+      ];
+      set("comparison-heading", mode === "reverse"
+        ? `What to quote to take home ${money(amount)} across platforms (longer bar = higher share kept).`
+        : `Compare your ${money(amount)} project across platforms (what you take home).`);
+      for (const [key, rate, fixed] of rows) {
+        const res = calculatePlatformTotals(amount, mode, { rate, fixed, withdraw: 0n });
+        const displayVal = mode === "reverse" ? res.gross : res.net;
+        const keepPct = res.gross > 0n ? Math.max(0, Math.min(100, Number(nearest(res.net * 1000n, res.gross)) / 10)) : 0;
+        set("vbar-val-" + key, money(displayVal));
+        const fill = byId("vbar-fill-" + key);
+        if (fill) fill.style.width = keepPct.toFixed(1) + "%";
+        set("vbar-meta-" + key, mode === "reverse"
+          ? `Keep ${keepPct.toFixed(1)}% · ${money(res.fees)} total fee to add`
+          : `Keep ${keepPct.toFixed(1)}% · ${money(res.fees)} fee deducted`);
+      }
+    }
+
+    function updateLocalPayout(netCents, activeCur) {
+      if (!payoutSelect || !byId("local-payout-box")) return;
+      const targetCur = payoutSelect.value;
+      if (targetCur === activeCur) {
+        set("local-payout-amount", money(netCents, activeCur));
+        set("local-payout-note", "Same as invoice currency (switch dropdown to convert)");
+        return;
+      }
+      const activeRateToUsd = Number(fxRateStrings[activeCur]) || fxRates[activeCur] || 1;
+      const targetRateToUsd = Number(fxRateStrings[targetCur]) || fxRates[targetCur] || 1;
+      const netFloat = Number(netCents) / 100;
+      const converted = (netFloat / activeRateToUsd) * targetRateToUsd;
+      const crossRate = targetRateToUsd / activeRateToUsd;
+      set("local-payout-amount", formatMoneyFloat(converted, targetCur));
+
+      const s1 = activeCur === "USD" ? "live" : rateSources[activeCur];
+      const s2 = targetCur === "USD" ? "live" : rateSources[targetCur];
+      let sourceWord = "fallback rate";
+      if (s1 === "custom" || s2 === "custom") sourceWord = "custom rate";
+      else if (s1 === "live" && s2 === "live") sourceWord = "live rate";
+      set("local-payout-note", `Estimated at ${sourceWord} · 1 ${activeCur} ≈ ${formatRateDisplay(crossRate)} ${targetCur}`);
+    }
+
+    function render() {
+      const reverse = mode === "reverse";
+      const cur = currencySelect.value;
+      const symbol = currencies[cur];
+      setSelection("[data-mode]", "mode", mode);
+      setSelection("[data-platform]", "platform", platform);
+      all("[data-settings]").forEach(group => { group.hidden = group.dataset.settings !== platform; });
+      set("amount-label", reverse ? "Desired take-home amount" : "Gross invoice amount");
+      set("result-label", reverse ? "Gross quote needed" : "Net take-home pay");
+      set("amount-symbol", symbol);
+      all("[data-cur-symbol]").forEach(el => { el.textContent = symbol; });
+      set("rate-read", byId("up-rate").value + "%");
+      set("receipt-platform", names[platform]);
+
+      let amount;
+      let validRate = false;
+      try {
+        updateExchange(cur);
+        validRate = true;
+        updateQuickButtons(cur);
+        amount = inputValue("amount", 2, "amount");
+        updateVisualComparison(amount);
+        const terms = settings();
+        const result = calculatePlatformTotals(amount, mode, terms);
+        const { gross, percentageFee, fixed, withdraw, fees, net } = result;
+        set("result-amount", money(reverse ? gross : net));
+        set("gross", money(gross));
+        set("percent-label", `Percentage fee (${percent(terms.rate)})`);
+        set("percent", money(-percentageFee));
+        set("fixed", money(-fixed));
+        set("withdrawal", money(-withdraw));
+        set("total-fees", money(-fees));
+        set("net", money(net));
+        updateLocalPayout(net, cur);
+
+        const feeBps = gross ? nearest(fees * 10000n, gross) : 0n;
+        const keepBps = 10000n - feeBps;
+        const share = bps => {
+          const abs = bps < 0n ? -bps : bps;
+          return (bps < 0n ? "−" : "") + (abs / 100n) + "." + String(abs % 100n).padStart(2, "0") + "%";
+        };
+        const keepText = gross ? share(keepBps) : "—";
+        const feeText = gross ? share(feeBps) : "—";
+        set("keep-share", keepText);
+        set("fee-share", feeText);
+        byId("keep-bar").style.width = (gross && keepBps > 0n ? Number(keepBps) / 100 : 0) + "%";
+        byId("allocation").style.opacity = gross ? "" : "0.25";
+        const rateSrcNote = cur !== "USD" ? ` (${rateSources[cur]})` : "";
+        const lines = [
+          `FeeLedger | ${names[platform]} | ${cur}`,
+          ...(cur !== "USD" ? [`Exchange rate: 1 USD = ${fxRateStrings[cur]} ${cur}${rateSrcNote}`] : []),
+          reverse ? "Reverse quote" : "Fee breakdown",
+          `Gross quote: ${money(gross)}`,
+          `Percentage fee (${percent(terms.rate)}): ${money(percentageFee)}`,
+          `Fixed fee: ${money(fixed)}`,
+          `Withdrawal fee: ${money(withdraw)}`,
+          `Total fees: ${money(fees)} (${feeText})`,
+          `Final take-home: ${money(net)}`
+        ];
+        summary = lines.join("\n");
+        byId("error").hidden = true;
+        byId("copy").disabled = false;
+      } catch (err) {
+        if (!validRate) {
+          editableAmounts.forEach(id => { byId(id).disabled = true; });
+          for (const el of all("[data-usd-cents]")) el.textContent = el.dataset.feeLabel + " —";
+          set("comp-fixed", "—");
+          clearVisualComparison("Enter a valid exchange rate to compare platforms.");
+        } else if (amount === undefined) {
+          clearVisualComparison("Enter a valid amount to compare platforms.");
+        }
+        summary = "";
+        byId("copy").disabled = true;
+        byId("error").hidden = false;
+        set("error", err.message);
+        for (const id of ["result-amount", "gross", "percent", "fixed", "withdrawal", "total-fees", "net", "keep-share", "fee-share", "local-payout-amount"]) set(id, "—");
+        set("local-payout-note", "Enter valid inputs to estimate local payout");
+        byId("keep-bar").style.width = "0%";
+        byId("allocation").style.opacity = "0.25";
+      }
+    }
+
+    if (payoutSelect) {
+      payoutSelect.addEventListener("change", () => { payoutManuallyChosen = true; render(); });
+    }
+    byId("copy").addEventListener("click", () => copyTextToClipboard(summary));
+
+    document.addEventListener("click", event => {
+      const btn = event.target.closest("[data-mode], [data-platform], [data-preset], [data-quick]");
+      if (!btn) return;
+      if (btn.dataset.mode) mode = btn.dataset.mode;
+      if (btn.dataset.platform) platform = btn.dataset.platform;
+      if (btn.hasAttribute("data-preset") && !byId("up-withdraw").disabled) {
+        amounts.set("up-withdraw", { cents: BigInt(btn.dataset.usdCents), rate: RATE_UNIT });
+        project("up-withdraw");
+      }
+      if (btn.hasAttribute("data-quick") && !byId("amount").disabled) {
+        byId("amount").value = btn.dataset.quickVal || "500";
+        if (currencySelect.value !== "USD") userTypedInNonUsd = true;
+        remember("amount");
+      }
+      render();
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.id === "fx-rate") {
+        manuallyEdited.add(currencySelect.value);
+        rateSources[currencySelect.value] = "custom";
+        rateDates[currencySelect.value] = "";
+      }
+      if (editableAmounts.includes(event.target.id)) {
+        if (currencySelect.value !== "USD") userTypedInNonUsd = true;
+        remember(event.target.id);
+      }
+      render();
+    });
+    document.addEventListener("change", render);
+
+    liveListeners.push(() => {
+      for (const code of Object.keys(currencies)) {
+        if (code === "USD" || manuallyEdited.has(code)) continue;
+        // Only update currencies that were ACTUALLY returned live by the API
+        if (globalFxSources[code] !== "live") continue;
+        if (code === currentCurrency && userTypedInNonUsd) continue;
+        fxRateStrings[code] = String(fxRates[code]);
+        rateSources[code] = "live";
+        rateDates[code] = globalFxDates[code];
+        if (code === currentCurrency) {
+          fxInput.value = fxRateStrings[code];
+        }
+      }
+      render();
+    });
+
+    render();
+    loadLiveRates();
+  }
+
+  // ===========================================================================
+  // PAGE B: Dedicated Platform Comparison Page (USES SHARED EXACT CENT ENGINE!)
+  // ===========================================================================
+  if (pageType === "platform-compare") {
+    const pcFxStrings = { USD: "1", EUR: "0.92", GBP: "0.79", CAD: "1.38", AUD: "1.53", INR: "92" };
+    const pcSources = makeInitialSources();
+    const pcDates = makeInitialDates();
+    const pcManual = new Set();
+    let activeCur = currencySelect.value;
+    let baseCents = 100000n;
+    let baseRate = RATE_UNIT;
+    let userEditedInLocal = false;
+
+    try {
+      baseCents = parseScaledDecimal(byId("pc-amount").value, 2, "project budget");
+    } catch {
+      baseCents = 100000n;
+    }
+
+    function clearCompareOutputs(msg) {
+      const errEl = byId("pc-error");
+      errEl.hidden = false;
+      errEl.textContent = msg;
+      set("pc-heading", "Enter valid inputs to compare platforms.");
+      for (const k of ["direct", "paypal", "upwork", "fiverr"]) {
+        set("pc-val-" + k, "—");
+        set("pc-meta-" + k, "—");
+        const b = byId("pc-bar-" + k); if (b) b.style.width = "0%";
+      }
+    }
+
+    function projectPcAmount(targetRateBigInt) {
+      const localCents = nearest(baseCents * targetRateBigInt, baseRate);
+      byId("pc-amount").value = (localCents / 100n) + "." + String(localCents % 100n).padStart(2, "0");
+    }
+
+    function renderCompare(switched = false) {
+      const cur = currencySelect.value;
+      const box = byId("pc-fx-box");
+      const rateIn = byId("pc-fx-rate");
+      const status = byId("pc-fx-status");
+      const errEl = byId("pc-error");
+
+      if (switched) {
+        activeCur = cur;
+        userEditedInLocal = false;
+        if (cur !== "USD" && !pcManual.has(cur) && globalFxSources[cur] === "live") {
+          pcFxStrings[cur] = String(fxRates[cur]);
+          pcSources[cur] = "live";
+          pcDates[cur] = globalFxDates[cur];
+        }
+        if (cur !== "USD") rateIn.value = pcFxStrings[cur];
+        try {
+          const targetRate = cur === "USD" ? RATE_UNIT : parseScaledDecimal(pcFxStrings[cur], 6, "exchange rate");
+          if (targetRate > 0n) projectPcAmount(targetRate);
+        } catch {}
+      }
+
+      box.hidden = cur === "USD";
+      set("pc-fx-unit", cur);
+      set("pc-symbol", currencies[cur]);
+
+      let activeRateBigInt = RATE_UNIT;
+      if (cur !== "USD") {
+        try {
+          activeRateBigInt = parseScaledDecimal(rateIn.value, 6, "exchange rate", false, Boolean(rateIn.validity?.badInput));
+          if (!activeRateBigInt) throw new Error("Enter an exchange rate greater than zero.");
+        } catch (err) {
+          set("pc-pp-fixed", "—");
+          clearCompareOutputs(err.message);
+          return;
+        }
+        pcFxStrings[cur] = rateIn.value.trim();
+        status.textContent = rateStatusLabel(pcSources[cur], pcDates[cur]);
+      }
+
+      let amtCents;
+      try {
+        const amtField = byId("pc-amount");
+        amtCents = parseScaledDecimal(amtField.value, 2, "project budget", false, Boolean(amtField.validity?.badInput));
+      } catch (err) {
+        clearCompareOutputs(err.message);
+        return;
+      }
+
+      const rawUpStr = byId("pc-upwork-rate").value.trim();
+      let upRateBigInt;
+      let upRateDisplay = rawUpStr === "" ? "10" : rawUpStr;
+      try {
+        upRateBigInt = parseScaledDecimal(upRateDisplay, 6, "Upwork service fee");
+        if (upRateBigInt > WHOLE_RATE) throw new Error("Upwork service fee must be between 0% and 100%.");
+      } catch (err) {
+        clearCompareOutputs(err.message);
+        return;
+      }
+
+      errEl.hidden = true;
+      const ppFixedCents = nearest(49n * activeRateBigInt, RATE_UNIT);
+
+      set("pc-upwork-read", upRateDisplay + "%");
+      set("pc-upwork-label", `(${upRateDisplay}% selected)`);
+      set("pc-pp-fixed", formatMoneyCents(ppFixedCents, cur));
+      set("pc-heading", `Compare your ${formatMoneyCents(amtCents, cur)} project`);
+
+      const quickBase = cur === "INR" ? [10000, 25000, 50000, 100000] : [250, 500, 1000, 2500];
+      all("[data-pc-quick]").forEach((btn, i) => {
+        btn.dataset.pcQuickVal = String(quickBase[i]);
+        btn.textContent = currencies[cur] + quickBase[i].toLocaleString(cur === "INR" ? "en-IN" : "en-US");
+        btn.classList.toggle("active", amtCents === BigInt(quickBase[i]) * 100n);
+      });
+
+      // Exact same calculatePlatformTotals() rounding rule as main calculator!
+      const rows = [
+        ["direct", 0n, 0n],
+        ["paypal", 3490000n, amtCents > 0n ? ppFixedCents : 0n],
+        ["upwork", upRateBigInt, 0n],
+        ["fiverr", 20000000n, 0n]
+      ];
+      rows.forEach(([key, rate, fixed]) => {
+        const res = calculatePlatformTotals(amtCents, "breakdown", { rate, fixed, withdraw: 0n });
+        const keepCents = res.net > 0n ? res.net : 0n;
+        const pct = res.gross > 0n ? Math.max(0, Math.min(100, Number(nearest(keepCents * 1000n, res.gross)) / 10)) : 0;
+        set("pc-val-" + key, formatMoneyCents(keepCents, cur));
+        const bar = byId("pc-bar-" + key);
+        if (bar) bar.style.width = pct.toFixed(1) + "%";
+        set("pc-meta-" + key, `Keep ${pct.toFixed(1)}% · ${formatMoneyCents(res.fees, cur)} fee`);
+      });
+    }
+
+    function rememberPcAmount() {
+      try {
+        const cur = activeCur;
+        const r = cur === "USD" ? RATE_UNIT : parseScaledDecimal(pcFxStrings[cur], 6, "exchange rate");
+        if (r > 0n) {
+          baseCents = parseScaledDecimal(byId("pc-amount").value, 2, "project budget");
+          baseRate = r;
+        }
+      } catch {}
+    }
+
+    currencySelect.addEventListener("change", () => renderCompare(true));
+    byId("pc-amount").addEventListener("input", () => {
+      rememberPcAmount();
+      if (activeCur !== "USD") userEditedInLocal = true;
+      renderCompare(false);
+    });
+    byId("pc-fx-rate").addEventListener("input", () => {
+      pcManual.add(activeCur);
+      pcSources[activeCur] = "custom";
+      pcDates[activeCur] = "";
+      try {
+        const nextRate = parseScaledDecimal(byId("pc-fx-rate").value, 6, "exchange rate");
+        if (nextRate > 0n) {
+          pcFxStrings[activeCur] = byId("pc-fx-rate").value.trim();
+          projectPcAmount(nextRate);
+        }
+      } catch {}
+      renderCompare(false);
+    });
+    byId("pc-upwork-rate").addEventListener("input", () => renderCompare(false));
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-pc-quick]");
+      if (!btn) return;
+      const v = btn.dataset.pcQuickVal;
+      if (!v) return;
+      byId("pc-amount").value = v;
+      rememberPcAmount();
+      if (activeCur !== "USD") userEditedInLocal = true;
+      renderCompare(false);
+    });
+    liveListeners.push(() => {
+      for (const code of Object.keys(currencies)) {
+        if (code === "USD" || pcManual.has(code)) continue;
+        if (globalFxSources[code] !== "live") continue;
+        if (code === activeCur && userEditedInLocal) continue;
+        pcFxStrings[code] = String(fxRates[code]);
+        pcSources[code] = "live";
+        pcDates[code] = globalFxDates[code];
+        if (code === activeCur) {
+          byId("pc-fx-rate").value = pcFxStrings[activeCur];
+          try {
+            const nextRate = parseScaledDecimal(pcFxStrings[activeCur], 6, "exchange rate");
+            if (nextRate > 0n) projectPcAmount(nextRate);
+          } catch {}
+        }
+      }
+      renderCompare(false);
+    });
+
+    renderCompare(activeCur !== "USD");
+    loadLiveRates();
+  }
+
+  // ===========================================================================
+  // PAGE C: Freelance Hourly Rate Calculator
+  // ===========================================================================
+  if (pageType === "hourly-calc") {
+    let hrSummary = "";
+    const hrFxRates = { ...fxRates };
+    const hrSources = makeInitialSources();
+    const hrDates = makeInitialDates();
+    const hrManual = new Set();
+    let activeCur = currencySelect.value;
+    let baseUsdIncome = Number(byId("hr-income").value);
+    if (!Number.isFinite(baseUsdIncome)) baseUsdIncome = 60000;
+    let baseUsdExpenses = Number(byId("hr-expenses").value);
+    if (!Number.isFinite(baseUsdExpenses)) baseUsdExpenses = 300;
+    let userEditedInLocal = false;
+
+    function applyConvertedHrInputs(cur) {
+      const rate = cur === "USD" ? 1 : (hrFxRates[cur] || 1);
+      byId("hr-income").value = String(Math.round(baseUsdIncome * rate));
+      byId("hr-expenses").value = roundInputNumber(baseUsdExpenses * rate);
+    }
+
+    function updateQuickHrButtons(cur, income, hasValue) {
+      const presets = cur === "INR" ? [600000, 1200000, 1800000, 3000000] : [30000, 60000, 90000, 120000];
+      all("[data-hr-quick]").forEach((btn, idx) => {
+        const v = presets[idx];
+        btn.dataset.hrQuickVal = String(v);
+        btn.textContent = currencies[cur] + v.toLocaleString(cur === "INR" ? "en-IN" : "en-US");
+        btn.classList.toggle("active", hasValue && Math.abs(income - v) < 1);
+      });
+    }
+
+    function clearHrOutputs(msg) {
+      const errEl = byId("hr-error");
+      errEl.hidden = false;
+      errEl.textContent = msg;
+      for (const id of ["hr-result", "hr-day", "hr-annual-hours", "hr-gross", "hr-exp-year", "hr-deductions", "hr-monthly-net"]) set(id, "—");
+      hrSummary = "";
+      byId("hr-copy").disabled = true;
+    }
+
+    function renderHourly(switched = false) {
+      const cur = currencySelect.value;
+      const box = byId("hr-fx-box");
+      const rateIn = byId("hr-fx-rate");
+      const status = byId("hr-fx-status");
+
+      if (switched) {
+        activeCur = cur;
+        userEditedInLocal = false;
+        if (cur !== "USD" && !hrManual.has(cur) && globalFxSources[cur] === "live") {
+          hrFxRates[cur] = fxRates[cur];
+          hrSources[cur] = "live";
+          hrDates[cur] = globalFxDates[cur];
+        }
+        if (cur !== "USD") rateIn.value = String(hrFxRates[cur]);
+        applyConvertedHrInputs(cur);
+      }
+
+      box.hidden = cur === "USD";
+      set("hr-fx-unit", cur);
+      set("hr-cur-tag", cur);
+      all("[data-cur-symbol]").forEach(el => { el.textContent = currencies[cur]; });
+
+      if (cur !== "USD") {
+        const val = Number(rateIn.value);
+        if (!rateIn.value.trim() || !Number.isFinite(val) || val <= 0) {
+          clearHrOutputs("Enter an exchange rate greater than zero.");
+          return;
+        }
+        hrFxRates[cur] = val;
+        status.textContent = rateStatusLabel(hrSources[cur], hrDates[cur]);
+      }
+
+      const rawIncStr = byId("hr-income").value.trim();
+      const income = rawIncStr === "" ? NaN : Number(rawIncStr);
+      const monthlyExp = byId("hr-expenses").value.trim() === "" ? 0 : Number(byId("hr-expenses").value);
+      const hrsWeek = Number(byId("hr-hours").value);
+      const weeksOff = byId("hr-weeks-off").value.trim() === "" ? 0 : Number(byId("hr-weeks-off").value);
+      const taxPct = byId("hr-tax").value.trim() === "" ? 0 : Number(byId("hr-tax").value);
+      const feePct = byId("hr-fee").value.trim() === "" ? 0 : Number(byId("hr-fee").value);
+
+      updateQuickHrButtons(cur, Number.isFinite(income) ? income : 0, rawIncStr !== "");
+
+      if (!Number.isFinite(income) || income < 0 || !Number.isFinite(monthlyExp) || monthlyExp < 0 || !Number.isFinite(taxPct) || taxPct < 0 || !Number.isFinite(feePct) || feePct < 0) {
+        clearHrOutputs("Enter valid non-negative numbers for income, expenses, tax, and fees.");
+        return;
+      }
+      const workWeeks = 52 - weeksOff;
+      const annualHrs = hrsWeek * workWeeks;
+      const combined = (taxPct + feePct) / 100;
+      if (!Number.isFinite(annualHrs) || annualHrs <= 0 || workWeeks <= 0) {
+        clearHrOutputs("Enter at least 1 billable hour per week and fewer than 52 weeks off.");
+        return;
+      }
+      if (combined >= 1) {
+        clearHrOutputs("Combined tax and platform fee percentage must be below 100%.");
+        return;
+      }
+
+      byId("hr-error").hidden = true;
+      byId("hr-copy").disabled = false;
+      const annualExp = monthlyExp * 12;
+      const grossNeeded = (income + annualExp) / (1 - combined);
+      const deductions = grossNeeded - income - annualExp;
+      const hourly = grossNeeded / annualHrs;
+      const dayRate = hourly * 8;
+
+      set("hr-result", formatMoneyFloat(hourly, cur) + "/hr");
+      set("hr-day", formatMoneyFloat(dayRate, cur));
+      set("hr-annual-hours", annualHrs.toLocaleString("en-US") + " hrs");
+      set("hr-gross", formatMoneyFloat(grossNeeded, cur));
+      set("hr-exp-year", formatMoneyFloat(annualExp, cur));
+      set("hr-deductions", formatMoneyFloat(deductions, cur));
+      set("hr-monthly-net", formatMoneyFloat(income / 12, cur));
+
+      hrSummary = [
+        `FeeLedger | Hourly Rate Plan (${cur})`,
+        ...(cur !== "USD" ? [`Exchange rate: 1 USD = ${hrFxRates[cur]} ${cur} (${hrSources[cur]})`] : []),
+        `Recommended hourly rate: ${formatMoneyFloat(hourly, cur)}/hr`,
+        `8-hour day rate: ${formatMoneyFloat(dayRate, cur)}`,
+        `Annual billable hours: ${annualHrs}`,
+        `Annual gross target: ${formatMoneyFloat(grossNeeded, cur)}`,
+        `Monthly net goal: ${formatMoneyFloat(income / 12, cur)}`
+      ].join("\n");
+    }
+
+    currencySelect.addEventListener("change", () => renderHourly(true));
+    byId("hr-income").addEventListener("input", () => {
+      const rate = activeCur === "USD" ? 1 : (hrFxRates[activeCur] || 1);
+      const parsed = Number(byId("hr-income").value);
+      if (byId("hr-income").value.trim() !== "" && Number.isFinite(parsed) && parsed >= 0) {
+        baseUsdIncome = parsed / rate;
+      }
+      if (activeCur !== "USD") userEditedInLocal = true;
+      renderHourly(false);
+    });
+    byId("hr-expenses").addEventListener("input", () => {
+      const rate = activeCur === "USD" ? 1 : (hrFxRates[activeCur] || 1);
+      const parsed = Number(byId("hr-expenses").value);
+      if (byId("hr-expenses").value.trim() !== "" && Number.isFinite(parsed) && parsed >= 0) {
+        baseUsdExpenses = parsed / rate;
+      }
+      if (activeCur !== "USD") userEditedInLocal = true;
+      renderHourly(false);
+    });
+    byId("hr-fx-rate").addEventListener("input", () => {
+      const val = Number(byId("hr-fx-rate").value);
+      hrManual.add(activeCur);
+      hrSources[activeCur] = "custom";
+      hrDates[activeCur] = "";
+      if (val > 0 && Number.isFinite(val)) {
+        hrFxRates[activeCur] = val;
+        applyConvertedHrInputs(activeCur);
+      }
+      renderHourly(false);
+    });
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-hr-quick]");
+      if (!btn) return;
+      const v = Number(btn.dataset.hrQuickVal);
+      if (!Number.isFinite(v)) return;
+      byId("hr-income").value = String(v);
+      const rate = activeCur === "USD" ? 1 : (hrFxRates[activeCur] || 1);
+      baseUsdIncome = v / rate;
+      if (activeCur !== "USD") userEditedInLocal = true;
+      renderHourly(false);
+    });
+    ["hr-hours", "hr-weeks-off", "hr-tax", "hr-fee"].forEach(id => {
+      byId(id).addEventListener("input", () => renderHourly(false));
+    });
+    byId("hr-copy").addEventListener("click", () => copyTextToClipboard(hrSummary));
+
+    liveListeners.push(() => {
+      for (const code of Object.keys(currencies)) {
+        if (code === "USD" || hrManual.has(code)) continue;
+        if (globalFxSources[code] !== "live") continue;
+        if (code === activeCur && userEditedInLocal) continue;
+        hrFxRates[code] = fxRates[code];
+        hrSources[code] = "live";
+        hrDates[code] = globalFxDates[code];
+        if (code === activeCur) {
+          byId("hr-fx-rate").value = String(hrFxRates[activeCur]);
+          applyConvertedHrInputs(activeCur);
+        }
+      }
+      renderHourly(false);
+    });
+
+    renderHourly(activeCur !== "USD");
+    loadLiveRates();
+  }
+
+  // ===========================================================================
+  // PAGE D: Freelancer Currency Converter (PER-CURRENCY SOURCE CHECK!)
+  // ===========================================================================
+  if (pageType === "fx-calc") {
+    let fxSummary = "";
+    const fromSel = byId("cc-from");
+    const toSel = byId("cc-to");
+    const amtInput = byId("cc-amount");
+    const rateInput = byId("cc-rate-input");
+    const spreadInput = byId("cc-spread");
+    const resetRateBtn = byId("cc-reset-rate");
+    const errEl = byId("cc-error");
+    let prevFrom = fromSel.value;
+    let prevTo = toSel.value;
+    let customPairRate = null; // null = use live/fallback pair rate
+
+    function getMarketPairRate(from, to) {
+      return (fxRates[to] || 1) / (fxRates[from] || 1);
+    }
+
+    function getPairSource(from, to) {
+      if (customPairRate !== null) return "custom";
+      const sFrom = from === "USD" ? "live" : globalFxSources[from];
+      const sTo = to === "USD" ? "live" : globalFxSources[to];
+      return (sFrom === "live" && sTo === "live") ? "live" : "fallback";
+    }
+
+    function getPairDateLabel(from, to) {
+      const dFrom = from !== "USD" ? globalFxDates[from] : "";
+      const dTo = to !== "USD" ? globalFxDates[to] : "";
+      if (dFrom && dTo) {
+        return dFrom === dTo ? dFrom : `${from} ${dFrom}, ${to} ${dTo}`;
+      }
+      return dFrom || dTo || "";
+    }
+
+    function updateQuickCcButtons(from, amt, hasValue) {
+      const presets = from === "INR" ? [5000, 25000, 50000, 100000] : [100, 500, 1000, 5000];
+      all("[data-cc-quick]").forEach((btn, idx) => {
+        const v = presets[idx];
+        btn.dataset.ccQuickVal = String(v);
+        btn.textContent = currencies[from] + v.toLocaleString(from === "INR" ? "en-IN" : "en-US");
+        btn.classList.toggle("active", hasValue && Math.abs(amt - v) < 0.01);
+      });
+    }
+
+    function clearFxOutputs(msg) {
+      errEl.hidden = false;
+      errEl.textContent = msg;
+      fxSummary = "";
+      byId("cc-copy").disabled = true;
+      for (const id of ["cc-result", "cc-mid", "cc-after-spread", "cc-loss", "cc-eff-rate", "cc-inverse-line"]) set(id, "—");
+      set("cc-bar-heading", "Enter valid inputs to compare FX spreads.");
+      for (let i = 0; i < 4; i++) {
+        set("cc-bar-val-" + i, "—");
+        set("cc-bar-meta-" + i, "—");
+        const f = byId("cc-bar-fill-" + i);
+        if (f) f.style.width = "0%";
+      }
+    }
+
+    function renderFx(syncRateField = false) {
+      const from = fromSel.value;
+      const to = toSel.value;
+      const marketRate = getMarketPairRate(from, to);
+      const pairSource = getPairSource(from, to);
+
+      set("cc-from-sym", currencies[from]);
+      set("cc-pair", `${from} → ${to}`);
+      set("cc-rate-label", `Exchange rate (1 ${from} =)`);
+      set("cc-rate-unit", to);
+
+      if (syncRateField) {
+        const r = customPairRate !== null ? customPairRate : marketRate;
+        rateInput.value = formatRateInput(r);
+      }
+
+      const rawAmtStr = amtInput.value.trim();
+      const amt = rawAmtStr === "" ? NaN : Number(rawAmtStr);
+      updateQuickCcButtons(from, Number.isFinite(amt) ? amt : 0, rawAmtStr !== "");
+
+      const status = byId("cc-status");
+      if (status) {
+        if (pairSource === "custom") {
+          status.textContent = "Custom exchange rate applied · Click Reset to restore live rate";
+        } else if (pairSource === "live") {
+          const pairDate = getPairDateLabel(from, to);
+          status.textContent = `Live rate${pairDate ? " (" + pairDate + ")" : ""} · Editable`;
+        } else if (liveState === "loading") {
+          status.textContent = "Loading live rates… (fallback active)";
+        } else {
+          status.textContent = "Fallback rate active · Editable";
+        }
+      }
+      resetRateBtn.hidden = customPairRate === null;
+
+      if (rawAmtStr === "" || !Number.isFinite(amt) || amt < 0) {
+        clearFxOutputs("Enter a non-negative amount to convert.");
+        return;
+      }
+
+      const rawRateStr = rateInput.value.trim();
+      const parsedRate = Number(rawRateStr);
+      if (!rawRateStr || !Number.isFinite(parsedRate) || parsedRate <= 0) {
+        clearFxOutputs("Enter an exchange rate greater than zero.");
+        return;
+      }
+
+      const rawSpreadStr = spreadInput.value.trim();
+      const spreadPct = rawSpreadStr === "" ? 0 : Number(rawSpreadStr);
+      if (!Number.isFinite(spreadPct) || spreadPct < 0 || spreadPct >= 100) {
+        clearFxOutputs("Enter an FX spread between 0% and 99.9%.");
+        return;
+      }
+
+      errEl.hidden = true;
+      byId("cc-copy").disabled = false;
+
+      const activeRate = parsedRate;
+      const inverseRate = 1 / activeRate;
+      const midVal = amt * activeRate;
+      const effRate = activeRate * (1 - spreadPct / 100);
+      const afterSpread = amt * effRate;
+      const loss = midVal - afterSpread;
+
+      set("cc-rate-line", `1 ${from} = ${formatRateDisplay(activeRate)} ${to}`);
+      set("cc-inverse-line", `1 ${to} = ${formatRateDisplay(inverseRate)} ${from}`);
+      set("cc-result", formatMoneyFloat(midVal, to));
+      set("cc-mid", formatMoneyFloat(midVal, to));
+      set("cc-custom-label", `After ${spreadPct}% FX spread`);
+      set("cc-after-spread", formatMoneyFloat(afterSpread, to));
+      set("cc-loss", "−" + formatMoneyFloat(loss, to));
+      set("cc-eff-rate", `${formatRateDisplay(effRate)} ${to}`);
+
+      set("cc-bar-heading", `See how different FX spreads affect ${formatMoneyFloat(amt, from)} converted to ${to}.`);
+      const tiers = [0, 0.6, 2.5, 4.0];
+      tiers.forEach((sp, idx) => {
+        const val = midVal * (1 - sp / 100);
+        const diff = midVal - val;
+        const pct = amt > 0 ? (100 - sp) : 0;
+        set("cc-bar-val-" + idx, formatMoneyFloat(val, to));
+        const fill = byId("cc-bar-fill-" + idx);
+        if (fill) fill.style.width = pct.toFixed(1) + "%";
+        set("cc-bar-meta-" + idx, idx === 0
+          ? `${pct.toFixed(1)}% of wholesale value · ${formatMoneyFloat(0, to)} spread`
+          : `${pct.toFixed(1)}% of value · −${formatMoneyFloat(diff, to)} spread`);
+      });
+
+      fxSummary = [
+        `FeeLedger | Currency Conversion (${from} → ${to})`,
+        `Amount: ${formatMoneyFloat(amt, from)}`,
+        `Rate (${pairSource}): 1 ${from} = ${formatRateDisplay(activeRate)} ${to}`,
+        `Mid-market payout: ${formatMoneyFloat(midVal, to)}`,
+        `After ${spreadPct}% spread: ${formatMoneyFloat(afterSpread, to)} (FX loss: ${formatMoneyFloat(loss, to)})`
+      ].join("\n");
+    }
+
+    fromSel.addEventListener("change", () => {
+      if (fromSel.value === toSel.value) {
+        toSel.value = prevFrom !== fromSel.value ? prevFrom : (fromSel.value === "USD" ? "INR" : "USD");
+      }
+      prevFrom = fromSel.value;
+      prevTo = toSel.value;
+      customPairRate = null;
+      renderFx(true);
+    });
+
+    toSel.addEventListener("change", () => {
+      if (toSel.value === fromSel.value) {
+        fromSel.value = prevTo !== toSel.value ? prevTo : (toSel.value === "USD" ? "INR" : "USD");
+      }
+      prevFrom = fromSel.value;
+      prevTo = toSel.value;
+      customPairRate = null;
+      renderFx(true);
+    });
+
+    byId("cc-swap").addEventListener("click", () => {
+      const oldFrom = fromSel.value;
+      fromSel.value = toSel.value;
+      toSel.value = oldFrom;
+      prevFrom = fromSel.value;
+      prevTo = toSel.value;
+      customPairRate = null;
+      renderFx(true);
+    });
+
+    rateInput.addEventListener("input", () => {
+      const v = Number(rateInput.value);
+      customPairRate = (rateInput.value.trim() !== "" && Number.isFinite(v) && v > 0) ? v : 0;
+      renderFx(false);
+    });
+
+    resetRateBtn.addEventListener("click", () => {
+      customPairRate = null;
+      renderFx(true);
+    });
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-cc-quick]");
+      if (!btn) return;
+      amtInput.value = btn.dataset.ccQuickVal || "1000";
+      renderFx(false);
+    });
+
+    amtInput.addEventListener("input", () => renderFx(false));
+    spreadInput.addEventListener("input", () => renderFx(false));
+    byId("cc-copy").addEventListener("click", () => copyTextToClipboard(fxSummary));
+
+    liveListeners.push(() => {
+      if (customPairRate === null) renderFx(true);
+      else renderFx(false);
+    });
+
+    renderFx(true);
+    loadLiveRates();
+  }
+
+  // ===========================================================================
+  // PAGE E: Free Freelancer Invoice Generator
+  // ===========================================================================
+  if (pageType === "invoice-gen") {
+    const itemsWrap = byId("inv-items");
+    const invCurSel = byId("inv-cur");
+    const today = new Date();
+    const due = new Date(today.getTime() + 14 * 86400000);
+    const iso = d => d.toISOString().slice(0, 10);
+    byId("inv-date").value = iso(today);
+    byId("inv-due").value = iso(due);
+
+    let activeInvCur = invCurSel.value || "USD";
+    let baseUsdDiscount = 0;
+
+    const lineItems = [
+      { desc: "Website UI & Frontend Development", qty: 1, rate: 500, baseUsdRate: 500 },
+      { desc: "Responsive Mobile Optimization", qty: 1, rate: 150, baseUsdRate: 150 }
+    ];
+
+    function projectInvoiceRates(cur) {
+      const r = fxRates[cur] || 1;
+      lineItems.forEach(item => {
+        item.rate = Math.round(item.baseUsdRate * r * 100) / 100;
+      });
+      if (baseUsdDiscount > 0) {
+        byId("inv-discount").value = roundInputNumber(baseUsdDiscount * r);
+      }
+      renderItemInputs();
+    }
+
+    function renderItemInputs() {
+      itemsWrap.innerHTML = "";
+      lineItems.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "inv-item-row";
+        row.innerHTML = `
+          <input type="text" value="${item.desc.replaceAll('"', "&quot;")}" data-idx="${idx}" data-field="desc" placeholder="Service description" aria-label="Description">
+          <input type="number" value="${item.qty}" min="0" step="1" data-idx="${idx}" data-field="qty" aria-label="Quantity">
+          <input type="number" value="${item.rate}" min="0" step=".01" data-idx="${idx}" data-field="rate" aria-label="Rate">
+          <button type="button" class="inv-rm" data-rm="${idx}" aria-label="Remove item">×</button>
+        `;
+        itemsWrap.append(row);
+      });
+    }
+
+    function renderInvoice() {
+      const cur = invCurSel.value;
+      set("pv-num", byId("inv-num").value || "INV-001");
+      set("pv-date", byId("inv-date").value || "—");
+      set("pv-due", byId("inv-due").value || "—");
+      set("pv-from", byId("inv-from").value);
+      set("pv-to", byId("inv-to").value);
+      set("pv-notes", byId("inv-notes").value);
+
+      const tbody = byId("pv-rows");
+      tbody.innerHTML = "";
+      let subtotal = 0;
+      lineItems.forEach(item => {
+        const amt = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+        subtotal += amt;
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td"); td1.textContent = item.desc || "Service";
+        const td2 = document.createElement("td"); td2.textContent = String(item.qty || 0);
+        const td3 = document.createElement("td"); td3.textContent = formatMoneyFloat(Number(item.rate) || 0, cur);
+        const td4 = document.createElement("td"); td4.textContent = formatMoneyFloat(amt, cur);
+        tr.append(td1, td2, td3, td4);
+        tbody.append(tr);
+      });
+
+      const taxPct = Math.max(0, Number(byId("inv-tax").value) || 0);
+      const disc = Math.max(0, Number(byId("inv-discount").value) || 0);
+      const taxAmt = subtotal * (taxPct / 100);
+      const total = Math.max(0, subtotal + taxAmt - disc);
+
+      set("pv-subtotal", formatMoneyFloat(subtotal, cur));
+      set("pv-tax-pct", String(taxPct));
+      set("pv-tax", formatMoneyFloat(taxAmt, cur));
+      set("pv-disc", "−" + formatMoneyFloat(disc, cur));
+      set("pv-total", formatMoneyFloat(total, cur));
+      byId("pv-tax-row").hidden = taxPct === 0;
+      byId("pv-disc-row").hidden = disc === 0;
+    }
+
+    invCurSel.addEventListener("change", () => {
+      activeInvCur = invCurSel.value;
+      projectInvoiceRates(activeInvCur);
+      renderInvoice();
+    });
+
+    itemsWrap.addEventListener("input", e => {
+      const idx = Number(e.target.dataset.idx);
+      const field = e.target.dataset.field;
+      if (Number.isNaN(idx) || !field) return;
+      if (field === "desc") {
+        lineItems[idx].desc = e.target.value;
+      } else {
+        const val = Number(e.target.value) || 0;
+        lineItems[idx][field] = val;
+        if (field === "rate") {
+          lineItems[idx].baseUsdRate = val / (fxRates[activeInvCur] || 1);
+        }
+      }
+      renderInvoice();
+    });
+
+    itemsWrap.addEventListener("click", e => {
+      const btn = e.target.closest("[data-rm]");
+      if (!btn || lineItems.length <= 1) return;
+      lineItems.splice(Number(btn.dataset.rm), 1);
+      renderItemInputs();
+      renderInvoice();
+    });
+
+    byId("inv-discount").addEventListener("input", () => {
+      const val = Math.max(0, Number(byId("inv-discount").value) || 0);
+      baseUsdDiscount = val / (fxRates[activeInvCur] || 1);
+      renderInvoice();
+    });
+
+    byId("inv-add-item").addEventListener("click", () => {
+      const r = fxRates[activeInvCur] || 1;
+      const defaultRate = Math.round(100 * r * 100) / 100;
+      lineItems.push({ desc: "Additional Deliverable", qty: 1, rate: defaultRate, baseUsdRate: 100 });
+      renderItemInputs();
+      renderInvoice();
+    });
+
+    byId("inv-print").addEventListener("click", () => window.print());
+    document.addEventListener("input", e => {
+      if (!e.target.closest("#inv-items") && e.target.id !== "inv-discount") renderInvoice();
+    });
+
+    renderItemInputs();
+    renderInvoice();
+    loadLiveRates();
+  }
+})();

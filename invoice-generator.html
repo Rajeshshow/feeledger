@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Freelancer Invoice Generator (Instant PDF, No Sign-up) | FeeLedger</title>
+  <meta name="description" content="Create clean, professional freelancer invoices in USD, INR, EUR, GBP, CAD, or AUD with automatic totals, tax, and 1-click PDF download. 100% private in-browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free Freelancer Invoice Generator (Instant PDF, No Sign-up) | FeeLedger">
+  <meta property="og:description" content="Create clean, professional freelancer invoices in USD, INR, EUR, GBP, CAD, or AUD with automatic totals, tax, and 1-click PDF download. 100% private in-browser.">
+  <link rel="canonical" href="https://yourdomain.com/invoice-generator.html">
+  <meta property="og:url" content="https://yourdomain.com/invoice-generator.html">
+  <meta name="theme-color" content="#103c30">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
+  <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "FeeLedger Free Freelancer Invoice Generator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this freelance invoice generator really free with no watermark?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can create unlimited invoices and save them as clean PDFs using your browser\u2019s Print / Save as PDF option\u2014with zero watermarks, no sign-up, and no data sent to any server."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my client details or invoice numbers saved on a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Everything stays strictly inside your browser tab. Closing or refreshing the page clears your inputs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I save the invoice as a PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Click the 'Download / Print PDF' button at the bottom of the preview, choose 'Save as PDF' as the destination in your browser\u2019s print dialog, and save the file to your device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I switch invoice currency between USD and INR?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Changing the invoice currency selector converts your line-item rates automatically using live exchange rates without rounding drift, and you can edit any item rate directly."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body id="home" data-page="invoice-gen">
+<header>
+  <div class="wrap top">
+    <a href="index.html" class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>FeeLedger</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Calculator</a>
+      <div class="nav-drop">
+        <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">Tools <span aria-hidden="true">▾</span></button>
+        <div class="nav-drop-menu" hidden><a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a><a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html" aria-current="page">Free Invoice Generator</a></div>
+      </div>
+      <a href="platform-comparison.html">Compare</a>
+      <a href="invoice-generator.html" aria-current="page">Invoice</a>
+    </nav>
+    <div class="header-actions">
+      
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
+    </div>
+  </div>
+</header>
+<div class="ad-slot no-print"><!-- AdSense Slot: Below Header --></div>
+<main class="wrap">
+<section class="hero no-print">
+  <div>
+    <div class="eyebrow"><span class="mini-line"></span> CLIENT BILLING</div>
+    <h1>Free freelancer<br><em>invoice generator.</em></h1>
+    <p>Build a crisp, print-ready client invoice in seconds and save it as a PDF—100% private inside your browser.</p>
+  </div>
+</section>
+<div class="invoice-workspace">
+  <section class="card config no-print" aria-labelledby="inv-form-title">
+    <h2 id="inv-form-title"><span class="section-icon" aria-hidden="true">☷</span> Invoice details</h2>
+    <div class="two-col" style="margin-top:16px;">
+      <div><label for="inv-num">Invoice #</label><input id="inv-num" type="text" value="INV-2026-001"></div>
+      <div><label for="inv-cur">Currency</label><select id="inv-cur"><option value="USD">USD ($)</option><option value="INR">INR (₹)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="CAD">CAD (C$)</option><option value="AUD">AUD (A$)</option></select></div>
+    </div>
+    <div class="two-col">
+      <div><label for="inv-date">Issue date</label><input id="inv-date" type="date"></div>
+      <div><label for="inv-due">Due date</label><input id="inv-due" type="date"></div>
+    </div>
+    <div class="two-col">
+      <div><label for="inv-from">From (Your Name / Studio)</label><textarea id="inv-from" rows="3">Your Name / Studio&#10;your@email.com&#10;City, Country</textarea></div>
+      <div><label for="inv-to">Bill To (Client Name &amp; Address)</label><textarea id="inv-to" rows="3">Client Company LLC&#10;billing@client.com&#10;New York, USA</textarea></div>
+    </div>
+    <p class="label">Line items</p>
+    <div id="inv-items"></div>
+    <button type="button" id="inv-add-item" class="swap-btn">+ Add line item</button>
+    <div class="two-col" style="margin-top:14px;">
+      <div><label for="inv-tax">Tax / GST / VAT (%)</label><input id="inv-tax" type="number" value="0" min="0" max="50" step=".1"></div>
+      <div><label for="inv-discount">Discount (flat)</label><input id="inv-discount" type="number" value="0" min="0" step=".01"></div>
+    </div>
+    <label for="inv-notes" style="margin-top:12px;">Payment instructions / Notes</label>
+    <textarea id="inv-notes" rows="2">Thank you for your business. Please remit payment within 14 days via Bank Transfer, Wise, or PayPal.</textarea>
+  </section>
+
+  <section class="card inv-preview-wrap" aria-label="Invoice preview">
+    <div class="inv-sheet" id="inv-sheet">
+      <div class="inv-sheet-top">
+        <div>
+          <div class="inv-badge">INVOICE</div>
+          <h2 id="pv-num">INV-2026-001</h2>
+        </div>
+        <div class="inv-dates">
+          <div><span>Issued:</span> <strong id="pv-date">—</strong></div>
+          <div><span>Due:</span> <strong id="pv-due">—</strong></div>
+        </div>
+      </div>
+      <div class="inv-parties">
+        <div><small>FROM</small><pre id="pv-from"></pre></div>
+        <div><small>BILL TO</small><pre id="pv-to"></pre></div>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+        <tbody id="pv-rows"></tbody>
+      </table>
+      <div class="inv-totals">
+        <div><span>Subtotal</span><b id="pv-subtotal">$0.00</b></div>
+        <div id="pv-tax-row"><span>Tax (<span id="pv-tax-pct">0</span>%)</span><b id="pv-tax">$0.00</b></div>
+        <div id="pv-disc-row"><span>Discount</span><b id="pv-disc">−$0.00</b></div>
+        <div class="inv-grand"><strong>Total Due</strong><strong id="pv-total">$0.00</strong></div>
+      </div>
+      <div class="inv-notes-box">
+        <small>NOTES &amp; PAYMENT DETAILS</small>
+        <p id="pv-notes"></p>
+      </div>
+    </div>
+    <div class="inv-actions no-print">
+      <button type="button" id="inv-print" class="primary-btn">⬇ Download / Print PDF</button>
+    </div>
+  </section>
+</div>
+<div class="ad-slot no-print"><!-- AdSense Slot: Below Results --></div>
+<article class="guide no-print">
+  <section>
+    <h2>What every professional freelance invoice should include</h2>
+    <ol>
+      <li><strong>Unique sequential invoice number</strong> (for example, <code>INV-2026-001</code>) for clean accounting and tax records.</li>
+      <li><strong>Clear payment terms &amp; due date</strong> (Net 7 or Net 14) so clients know exactly when payment is expected.</li>
+      <li><strong>Itemized deliverables</strong> with quantity and unit rate—avoiding vague single-line descriptions that slow down approval.</li>
+      <li><strong>Exact payment instructions</strong> (bank IBAN/SWIFT, UPI/IFSC, Wise, or PayPal email) and currency.</li>
+    </ol>
+    <p>Need to calculate what to quote before writing your invoice? Try our <a href="reverse-fee-calculator.html">Reverse Fee Calculator</a> or <a href="hourly-rate-calculator.html">Hourly Rate Calculator</a>.</p>
+  </section>
+  <section id="faq"><h2>Frequently asked questions</h2>
+<details><summary>Is this freelance invoice generator really free with no watermark?</summary><p>Yes. You can create unlimited invoices and save them as clean PDFs using your browser’s Print / Save as PDF option—with zero watermarks, no sign-up, and no data sent to any server.</p></details>
+<details><summary>Are my client details or invoice numbers saved on a server?</summary><p>No. Everything stays strictly inside your browser tab. Closing or refreshing the page clears your inputs.</p></details>
+<details><summary>How do I save the invoice as a PDF?</summary><p>Click the 'Download / Print PDF' button at the bottom of the preview, choose 'Save as PDF' as the destination in your browser’s print dialog, and save the file to your device.</p></details>
+<details><summary>Can I switch invoice currency between USD and INR?</summary><p>Yes. Changing the invoice currency selector converts your line-item rates automatically using live exchange rates without rounding drift, and you can edit any item rate directly.</p></details>
+</section>
+</article>
+</main>
+<footer>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html">FeeLedger</a>
+      <p>Independent calculators and free financial tools for freelancers worldwide. All calculations run locally in your browser.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Fee Calculators</h3>
+      <a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Freelancer Tools</h3>
+      <a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a>
+    </div>
+    <div class="footer-col">
+      <h3>Site Info</h3>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="terms.html">Terms &amp; disclaimer</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>Estimates are for planning purposes only. Platform fees and exchange rates vary by account, payment method, currency, and region. Verify current rates on your provider’s official site before quoting.</p>
+  </div>
+</footer>
+</body>
+</html>
