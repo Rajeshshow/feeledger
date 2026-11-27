@@ -253,7 +253,7 @@
   if (pageType === "info") {
     if (currencySelect) {
       currencySelect.addEventListener("change", () => {
-        location.assign("index.html?currency=" + encodeURIComponent(currencySelect.value));
+        location.assign("/?currency=" + encodeURIComponent(currencySelect.value));
       });
     }
     return;

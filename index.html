@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#103c30">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="script.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/script.js"></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -85,13 +85,13 @@
   <div class="wrap top">
     <a href="#home" class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>FeeLedger</a>
     <nav aria-label="Main navigation">
-      <a href="index.html" aria-current="page">Calculator</a>
+      <a href="/" aria-current="page">Calculator</a>
       <div class="nav-drop">
         <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">Tools <span aria-hidden="true">▾</span></button>
-        <div class="nav-drop-menu" hidden><a href="index.html" aria-current="page">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a><a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a></div>
+        <div class="nav-drop-menu" hidden><a href="/" aria-current="page">All-in-One Fee Calculator</a><a href="/fiverr-fee-calculator">Fiverr Fee Calculator</a><a href="/upwork-fee-calculator">Upwork Fee Calculator</a><a href="/paypal-fee-calculator">PayPal Fee Calculator</a><a href="/paypal-fee-calculator-india">PayPal Fees India</a><a href="/reverse-fee-calculator">Reverse Fee Calculator</a><a href="/platform-comparison">Upwork vs Fiverr Comparison</a><a href="/hourly-rate-calculator">Freelance Hourly Rate Calculator</a><a href="/currency-converter">Freelancer Currency Converter</a><a href="/invoice-generator">Free Invoice Generator</a></div>
       </div>
-      <a href="platform-comparison.html">Compare</a>
-      <a href="invoice-generator.html">Invoice</a>
+      <a href="/platform-comparison">Compare</a>
+      <a href="/invoice-generator">Invoice</a>
     </nav>
     <div class="header-actions">
       <label class="currency" title="Display currency"><span aria-hidden="true">◎</span><select id="currency" aria-label="Display currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="INR">INR</option></select></label>
@@ -262,16 +262,39 @@
     <p>At US PayPal Checkout (3.49% + $0.49), add $0.49 to $500 and divide by 0.9651 to quote <strong>$518.59</strong>. From a $500 gross invoice, fees are $17.45 + $0.49 = $17.94, leaving <strong>$482.06</strong>.</p>
   </section>
   <section>
+    <h2>2026 platform fee quick-reference table</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Platform</th><th scope="col">Seller fee</th><th scope="col">What to check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Upwork</th><td>0–15% per contract</td><td>Use the exact rate shown on your offer. Direct to Local Bank typically costs $0.99 per payout; Payoneer usually costs $2.</td></tr>
+        <tr><th scope="row">Fiverr</th><td>Flat 20%</td><td>Applies to orders, gig extras, and tips. Bank transfers via Payoneer often carry $1–$3 withdrawal charges plus FX spread.</td></tr>
+        <tr><th scope="row">PayPal US</th><td>2.99–3.49% + $0.49</td><td>US Checkout/Invoicing is 3.49% + $0.49; Standard Goods &amp; Services is 2.99%. International clients can add +1.50% plus FX spread.</td></tr>
+        <tr><th scope="row">PayPal India (Export)</th><td>4.40% + $0.30 + FX</td><td>International commercial receipts carry 4.40% + $0.30 USD plus retail USD-to-INR conversion spread (commonly 3–4%).</td></tr>
+      </tbody>
+    </table></div>
+    <p>Always confirm your contract tier, payment method, and settlement currency before quoting—cross-border markups can easily double your effective fee.</p>
+  </section>
+  <section>
+    <h2>5 practical tips to reduce freelance payment fees</h2>
+    <ol>
+      <li><strong>Group small payments when practical.</strong> Three separate $50 PayPal invoices with a $0.49 fixed fee cost $1.47 in flat charges; one $150 invoice costs $0.49. Keep milestones separate only when they protect you against unpaid work.</li>
+      <li><strong>Plan withdrawals around cash needs.</strong> If a bank transfer costs $1–$2, four separate withdrawals eat $4–$8 of your earnings. Batch payouts into fewer transfers when cash flow allows.</li>
+      <li><strong>Compare the final amount arriving in your bank.</strong> A payout with a $0 transfer fee can still hide a 3%–4% currency conversion spread. Compare the exact net amount in your local currency at the same moment.</li>
+      <li><strong>Agree on invoice currency early.</strong> Receiving and holding or spending in the same currency avoids double conversion losses. Confirm receiving-account fees before locking the currency in your proposal.</li>
+      <li><strong>Check the exact contract rate before bidding.</strong> On Upwork, assuming 10% on a $1,000 project leaves $900, while a 15% contract leaves $850. Adjust the slider before negotiating so there is no surprise gap.</li>
+    </ol>
+  </section>
+  <section>
     <h2>Dedicated calculators by platform &amp; task</h2>
     <div class="hub-grid">
-      <a class="hub-card" href="fiverr-fee-calculator.html"><strong>Fiverr Fee Calculator</strong><span>20% commission, reverse quotes &amp; withdrawal costs</span></a>
-      <a class="hub-card" href="upwork-fee-calculator.html"><strong>Upwork Fee Calculator</strong><span>0%–15% variable service fee &amp; bank payouts</span></a>
-      <a class="hub-card" href="paypal-fee-calculator.html"><strong>PayPal Fee Calculator</strong><span>US Checkout, Goods &amp; Services &amp; cross-border</span></a>
-      <a class="hub-card" href="paypal-fee-calculator-india.html"><strong>PayPal Fees India</strong><span>4.4% + $0.30 export fees &amp; INR conversion loss</span></a>
-      <a class="hub-card" href="hourly-rate-calculator.html"><strong>Hourly Rate Calculator</strong><span>Set billable rates from your annual income target</span></a>
-      <a class="hub-card" href="currency-converter.html"><strong>Freelancer Currency Converter</strong><span>Live rates plus hidden FX spread comparison</span></a>
-      <a class="hub-card" href="invoice-generator.html"><strong>Free Invoice Generator</strong><span>Create clean client invoices and save as PDF</span></a>
-      <a class="hub-card" href="platform-comparison.html"><strong>Upwork vs Fiverr Comparison</strong><span>Side-by-side visual fee &amp; payout comparison</span></a>
+      <a class="hub-card" href="/fiverr-fee-calculator"><strong>Fiverr Fee Calculator</strong><span>20% commission, reverse quotes &amp; withdrawal costs</span></a>
+      <a class="hub-card" href="/upwork-fee-calculator"><strong>Upwork Fee Calculator</strong><span>0%–15% variable service fee &amp; bank payouts</span></a>
+      <a class="hub-card" href="/paypal-fee-calculator"><strong>PayPal Fee Calculator</strong><span>US Checkout, Goods &amp; Services &amp; cross-border</span></a>
+      <a class="hub-card" href="/paypal-fee-calculator-india"><strong>PayPal Fees India</strong><span>4.4% + $0.30 export fees &amp; INR conversion loss</span></a>
+      <a class="hub-card" href="/hourly-rate-calculator"><strong>Hourly Rate Calculator</strong><span>Set billable rates from your annual income target</span></a>
+      <a class="hub-card" href="/currency-converter"><strong>Freelancer Currency Converter</strong><span>Live rates plus hidden FX spread comparison</span></a>
+      <a class="hub-card" href="/invoice-generator"><strong>Free Invoice Generator</strong><span>Create clean client invoices and save as PDF</span></a>
+      <a class="hub-card" href="/platform-comparison"><strong>Upwork vs Fiverr Comparison</strong><span>Side-by-side visual fee &amp; payout comparison</span></a>
     </div>
     <p class="sources">Official fee guides · <a href="https://support.upwork.com/hc/en-us/articles/211062538">Upwork service fees</a> · <a href="https://support.upwork.com/hc/en-us/articles/211060578">Upwork payouts</a> · <a href="https://help.fiverr.com/hc/en-us/articles/9234443621137">Fiverr earnings</a> · <a href="https://help.fiverr.com/hc/en-us/articles/14257019400465">Fiverr payouts</a> · <a href="https://www.paypal.com/us/business/paypal-business-fees">PayPal US fees</a> · <a href="https://www.paypal.com/in/webapps/mpp/paypal-fees">PayPal India fees</a></p>
   </section>
@@ -287,23 +310,23 @@
 <footer>
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="index.html">FeeLedger</a>
+      <a class="brand" href="/">FeeLedger</a>
       <p>Independent calculators and free financial tools for freelancers worldwide. All calculations run locally in your browser.</p>
     </div>
     <div class="footer-col">
       <h3>Fee Calculators</h3>
-      <a href="index.html">All-in-One Fee Calculator</a><a href="fiverr-fee-calculator.html">Fiverr Fee Calculator</a><a href="upwork-fee-calculator.html">Upwork Fee Calculator</a><a href="paypal-fee-calculator.html">PayPal Fee Calculator</a><a href="paypal-fee-calculator-india.html">PayPal Fees India</a><a href="reverse-fee-calculator.html">Reverse Fee Calculator</a>
+      <a href="/">All-in-One Fee Calculator</a><a href="/fiverr-fee-calculator">Fiverr Fee Calculator</a><a href="/upwork-fee-calculator">Upwork Fee Calculator</a><a href="/paypal-fee-calculator">PayPal Fee Calculator</a><a href="/paypal-fee-calculator-india">PayPal Fees India</a><a href="/reverse-fee-calculator">Reverse Fee Calculator</a>
     </div>
     <div class="footer-col">
       <h3>Freelancer Tools</h3>
-      <a href="platform-comparison.html">Upwork vs Fiverr Comparison</a><a href="hourly-rate-calculator.html">Freelance Hourly Rate Calculator</a><a href="currency-converter.html">Freelancer Currency Converter</a><a href="invoice-generator.html">Free Invoice Generator</a>
+      <a href="/platform-comparison">Upwork vs Fiverr Comparison</a><a href="/hourly-rate-calculator">Freelance Hourly Rate Calculator</a><a href="/currency-converter">Freelancer Currency Converter</a><a href="/invoice-generator">Free Invoice Generator</a>
     </div>
     <div class="footer-col">
       <h3>Site Info</h3>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="privacy-policy.html">Privacy policy</a>
-      <a href="terms.html">Terms &amp; disclaimer</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy-policy">Privacy policy</a>
+      <a href="/terms">Terms &amp; disclaimer</a>
     </div>
   </div>
   <div class="wrap footer-bottom">
