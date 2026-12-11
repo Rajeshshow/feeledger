@@ -14,6 +14,32 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
   <link rel="stylesheet" href="/styles.css">
+  <style>
+    .alt-compare{margin-top:1.5rem}
+    .alt-compare-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.75rem;margin-bottom:1rem}
+    .alt-compare-head h2{margin:0}
+    .alt-compare-head p{margin:.25rem 0 0;opacity:.85;font-size:.95rem}
+    .alt-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .alt-table{width:100%;border-collapse:collapse;min-width:600px;font-size:.92rem}
+    .alt-table th,.alt-table td{padding:.85rem .75rem;text-align:left;border-bottom:1px solid rgba(16,62,50,.14);vertical-align:middle}
+    .alt-table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75;font-weight:700}
+    .alt-table tr:last-child td{border-bottom:none}
+    .alt-highlight{background:rgba(16,62,50,.05)}
+    .alt-badge{display:inline-block;margin-left:.4rem;padding:.15rem .45rem;border-radius:999px;font-size:.72rem;font-weight:700;background:#103e32;color:#bde5bd;vertical-align:middle}
+    .alt-cost-high{color:#b42318;font-weight:700}
+    .alt-cost-low{color:#0f6b46;font-weight:700}
+    .alt-btn{display:inline-block;padding:.48rem .85rem;border-radius:8px;font-size:.84rem;font-weight:600;text-decoration:none;white-space:nowrap;background:#103e32;color:#fff;transition:opacity .15s ease}
+    .alt-btn:hover{opacity:.88}
+    .alt-btn-muted{background:transparent;color:inherit;border:1px solid rgba(16,62,50,.28);opacity:.8}
+    .alt-note{margin:.9rem 0 0;font-size:.82rem;opacity:.75;line-height:1.5}
+    [data-theme="dark"] .alt-table th,[data-theme="dark"] .alt-table td{border-bottom-color:rgba(189,229,189,.14)}
+    [data-theme="dark"] .alt-highlight{background:rgba(189,229,189,.07)}
+    [data-theme="dark"] .alt-badge{background:#bde5bd;color:#103e32}
+    [data-theme="dark"] .alt-cost-high{color:#fda29b}
+    [data-theme="dark"] .alt-cost-low{color:#7ee2a8}
+    [data-theme="dark"] .alt-btn{background:#bde5bd;color:#103e32}
+    [data-theme="dark"] .alt-btn-muted{background:transparent;color:inherit;border-color:rgba(189,229,189,.28)}
+  </style>
   <script defer src="/script.js"></script>
   <script type="application/ld+json">
 {
@@ -234,6 +260,55 @@
   </div>
   <p class="comparison-note">Standard platform commission examples only. Withdrawal fees, currency spreads, and income taxes are excluded from this quick comparison.</p>
 </section>
+
+<section id="paypal-alternatives" class="card alt-compare" aria-labelledby="alt-title">
+  <div class="alt-compare-head">
+    <div>
+      <h2 id="alt-title">Lower-fee PayPal alternatives for Indian freelancers</h2>
+      <p>How much a typical <strong>$500 USD</strong> client payment costs in total (transaction fee + USD-to-INR conversion spread).</p>
+    </div>
+  </div>
+  <div class="alt-table-wrap">
+    <table class="alt-table">
+      <thead>
+        <tr>
+          <th>Payment Method</th>
+          <th>Fee + FX Markup</th>
+          <th>Est. Cost on $500</th>
+          <th>Best For</th>
+          <th>Check Rates</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>PayPal India</strong></td>
+          <td>4.40% + $0.30 + ~3%–4% FX spread</td>
+          <td class="alt-cost-high">~$37 – $42 (~8%)</td>
+          <td>Small one-off payments &amp; fast client checkout</td>
+          <td><a class="alt-btn alt-btn-muted" href="https://www.paypal.com/in/webapps/mpp/paypal-fees" target="_blank" rel="noopener noreferrer">Official fees</a></td>
+        </tr>
+        <tr class="alt-highlight">
+          <td><strong>Wise Business</strong> <span class="alt-badge">Lowest FX</span></td>
+          <td>Low transparent fee + 0% FX markup (mid-market rate)</td>
+          <td class="alt-cost-low">~$5 – $10 (~1%–2%)</td>
+          <td>Direct US/UK/EU clients &amp; free e-FIRC download</td>
+          <!-- REPLACE HREF BELOW WITH YOUR WISE AFFILIATE LINK ONCE APPROVED -->
+          <td><a class="alt-btn" href="https://wise.com/in/business/" target="_blank" rel="noopener noreferrer">Check Wise →</a></td>
+        </tr>
+        <tr>
+          <td><strong>Payoneer</strong></td>
+          <td>0%–1% receive fee + up to ~2%–3% FX conversion</td>
+          <td class="alt-cost-low">~$10 – $15 (~2%–3%)</td>
+          <td>Upwork, Fiverr &amp; marketplace withdrawals</td>
+          <!-- REPLACE HREF BELOW WITH YOUR PAYONEER AFFILIATE LINK ONCE APPROVED -->
+          <td><a class="alt-btn" href="https://www.payoneer.com/" target="_blank" rel="noopener noreferrer">Check Payoneer →</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="alt-note">Illustrative estimates for receiving USD into an Indian bank account. Exact fees, RBI FIRA/e-FIRC support, and exchange rates vary by transfer method and account type—verify current rates on each provider’s official site before switching.</p>
+</section>
+
 <article class="guide">
   <section>
     <h2>How PayPal fees work for Indian freelancers (USD to INR)</h2>
