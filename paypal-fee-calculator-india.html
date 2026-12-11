@@ -15,7 +15,16 @@
   <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .alt-compare{margin-top:1.5rem;padding:1.5rem}
+    .fx-explainer{max-width:100%;margin:1.75rem 0 0;padding:1.5rem 1.75rem;border-radius:16px;background:rgba(16,62,50,.045);border:1px solid rgba(16,62,50,.12)}
+    .fx-explainer-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:1.75rem;align-items:start}
+    .fx-explainer h2,.fx-explainer h3{margin-top:0}
+    .fx-explainer h3{margin-bottom:.6rem;font-size:1.05rem}
+    .fx-explainer ol,.fx-explainer ul{padding-left:1.2rem;margin:.6rem 0 .9rem}
+    .fx-explainer li{margin-bottom:.45rem}
+    .fx-explainer p:last-child{margin-bottom:0}
+    .fx-formula{display:block;margin:.75rem 0;padding:.75rem .9rem;border-radius:10px;background:rgba(255,255,255,.78);border:1px solid rgba(16,62,50,.1);font-size:.86rem;line-height:1.65;overflow-x:auto}
+    .fx-formula code{background:transparent;padding:0}
+    .alt-compare{margin-top:1.75rem;padding:1.5rem 1.75rem}
     .alt-compare-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.75rem;margin-bottom:1rem}
     .alt-compare-head h2{margin:0}
     .alt-compare-head p{margin:.25rem 0 0;opacity:.85;font-size:.95rem}
@@ -32,6 +41,11 @@
     .alt-btn:hover{opacity:.88}
     .alt-btn-muted{background:transparent;color:inherit;border:1px solid rgba(16,62,50,.28);opacity:.8}
     .alt-note{margin:.9rem 0 0;font-size:.82rem;opacity:.75;line-height:1.5}
+    .faq-card{max-width:100%;margin:1.75rem 0 2.5rem;padding:1.5rem 1.75rem}
+    .faq-card h2{margin-top:0}
+    .faq-card details:last-of-type{border-bottom:none}
+    [data-theme="dark"] .fx-explainer{background:rgba(189,229,189,.05);border-color:rgba(189,229,189,.14)}
+    [data-theme="dark"] .fx-formula{background:rgba(0,0,0,.22);border-color:rgba(189,229,189,.12)}
     [data-theme="dark"] .alt-table th,[data-theme="dark"] .alt-table td{border-bottom-color:rgba(189,229,189,.14)}
     [data-theme="dark"] .alt-highlight{background:rgba(189,229,189,.07)}
     [data-theme="dark"] .alt-badge{background:#bde5bd;color:#103e32}
@@ -39,6 +53,10 @@
     [data-theme="dark"] .alt-cost-low{color:#7ee2a8}
     [data-theme="dark"] .alt-btn{background:#bde5bd;color:#103e32}
     [data-theme="dark"] .alt-btn-muted{background:transparent;color:inherit;border-color:rgba(189,229,189,.28)}
+    @media (max-width:760px){
+      .fx-explainer,.alt-compare,.faq-card{padding:1.25rem}
+      .fx-explainer-grid{grid-template-columns:1fr;gap:1.15rem}
+    }
   </style>
   <script defer src="/script.js"></script>
   <script type="application/ld+json">
@@ -261,6 +279,34 @@
   <p class="comparison-note">Standard platform commission examples only. Withdrawal fees, currency spreads, and income taxes are excluded from this quick comparison.</p>
 </section>
 
+<article class="guide fx-explainer">
+  <div class="fx-explainer-grid">
+    <div>
+      <h2>How PayPal fees work for Indian freelancers (USD to INR)</h2>
+      <p>When an Indian freelancer receives an international payment in USD through PayPal, two separate costs reduce the final INR credited to your bank account:</p>
+      <ol>
+        <li><strong>International transaction fee:</strong> Standard published rate of <strong>4.40% + $0.30 USD</strong> fixed fee (varies by currency and merchant volume).</li>
+        <li><strong>Currency conversion spread:</strong> PayPal India automatically sweeps funds to your Indian bank in INR using PayPal’s retail conversion rate, which typically includes a <strong>3%–4%</strong> spread over the mid-market rate.</li>
+      </ol>
+      <div class="fx-formula">
+        <strong>Formula (USD to INR):</strong><br>
+        <code>Effective INR = [Gross USD × (1 − 0.044 − FX Spread) − $0.30] × Mid-Market INR Rate</code>
+      </div>
+      <p class="sources">Official sources · <a href="https://www.paypal.com/in/webapps/mpp/paypal-fees">PayPal India commercial &amp; international fees</a> · <a href="https://www.paypal.com/in/webapps/mpp/ua/useragreement-full">PayPal India User Agreement</a></p>
+    </div>
+    <div>
+      <h3>Practical India example · $500 US client invoice (at 1 USD = ₹92)</h3>
+      <ul>
+        <li><strong>Mid-market value of $500:</strong> ₹46,000.00</li>
+        <li><strong>PayPal 4.40% + $0.30 fee:</strong> $22.30 (~₹2,051.60)</li>
+        <li><strong>Typical 4% FX conversion spread:</strong> ~$20.00 (~₹1,840.00)</li>
+        <li><strong>Estimated INR in Indian bank:</strong> ~<strong>₹42,108</strong> (effective total cost ~8.46%)</li>
+      </ul>
+      <p>Use the <strong>Currency conversion markup (%)</strong> box above (pre-set to 4% for realism—set it to 0% to see transaction fee only) and check the <strong>Local bank payout estimate</strong> in INR right inside the receipt card.</p>
+    </div>
+  </div>
+</article>
+
 <section id="paypal-alternatives" class="card alt-compare" aria-labelledby="alt-title">
   <div class="alt-compare-head">
     <div>
@@ -309,32 +355,13 @@
   <p class="alt-note">Illustrative estimates for receiving USD into an Indian bank account. Exact fees, RBI FIRA/e-FIRC support, and exchange rates vary by transfer method and account type—verify current rates on each provider’s official site before switching.</p>
 </section>
 
-<article class="guide">
-  <section>
-    <h2>How PayPal fees work for Indian freelancers (USD to INR)</h2>
-    <p>When an Indian freelancer receives an international payment in USD through PayPal, two separate costs reduce the final INR credited to your bank account:</p>
-    <ol>
-      <li><strong>International transaction fee:</strong> Standard published rate of <strong>4.40% + $0.30 USD</strong> fixed fee (varies by currency and merchant volume).</li>
-      <li><strong>Currency conversion spread:</strong> PayPal India automatically sweeps funds to your Indian bank in INR using PayPal’s retail conversion rate, which typically includes a <strong>3%–4%</strong> spread over the mid-market rate.</li>
-    </ol>
-    <p><strong>Formula (USD to INR):</strong> <code>Effective INR = [Gross USD × (1 − 0.044 − FX Spread) − $0.30] × Mid-Market INR Rate</code></p>
-    <h3>Practical India example · $500 US client invoice (at 1 USD = ₹92)</h3>
-    <ul>
-      <li><strong>Mid-market value of $500:</strong> ₹46,000.00</li>
-      <li><strong>PayPal 4.40% + $0.30 fee:</strong> $22.30 (~₹2,051.60)</li>
-      <li><strong>Typical 4% FX conversion spread:</strong> ~$20.00 (~₹1,840.00)</li>
-      <li><strong>Estimated INR in Indian bank:</strong> ~<strong>₹42,108</strong> (effective total cost ~8.46%)</li>
-    </ul>
-    <p>Use the <strong>Currency conversion markup (%)</strong> box above (pre-set to 4% for realism—set it to 0% to see transaction fee only) and check the <strong>Local bank payout estimate</strong> in INR right inside the receipt card.</p>
-    <p class="sources">Official sources · <a href="https://www.paypal.com/in/webapps/mpp/paypal-fees">PayPal India commercial &amp; international fees</a> · <a href="https://www.paypal.com/in/webapps/mpp/ua/useragreement-full">PayPal India User Agreement</a></p>
-  </section>
-  <section id="faq"><h2>Frequently asked questions</h2>
-<details><summary>How much does PayPal India charge freelancers for international payments?</summary><p>PayPal India’s published standard rate for receiving international commercial payments in USD is 4.40% + a $0.30 USD fixed fee, plus a currency conversion spread (commonly around 3%–4% above the base exchange rate) when funds auto-withdraw to your Indian bank account in INR.</p></details>
-<details><summary>Why do I receive less INR than the Google USD-to-INR rate?</summary><p>Indian PayPal accounts automatically convert received USD into INR and withdraw it to your linked Indian bank account. PayPal applies a currency conversion markup on top of the wholesale exchange rate—often reducing your effective INR rate by ₹3 to ₹4 per dollar.</p></details>
-<details><summary>How much do I lose on a $500 US client payment to India via PayPal?</summary><p>With 4.40% + $0.30 transaction fees ($22.30) plus an illustrative 4% FX spread (~$20.00), total hidden + visible costs can reach roughly $42.30 (around 8.46%), leaving ~₹42,100 instead of ~₹46,000 at ₹92/USD.</p></details>
-<details><summary>Does PayPal India charge GST on its transaction fees?</summary><p>PayPal India may apply 18% GST on the PayPal service fee component itself (not on your full invoice). If you are registered under GST for export of services (LUT), consult your CA regarding FIRC and input credit.</p></details>
+<section id="faq" class="guide card faq-card">
+  <h2>Frequently asked questions</h2>
+  <details><summary>How much does PayPal India charge freelancers for international payments?</summary><p>PayPal India’s published standard rate for receiving international commercial payments in USD is 4.40% + a $0.30 USD fixed fee, plus a currency conversion spread (commonly around 3%–4% above the base exchange rate) when funds auto-withdraw to your Indian bank account in INR.</p></details>
+  <details><summary>Why do I receive less INR than the Google USD-to-INR rate?</summary><p>Indian PayPal accounts automatically convert received USD into INR and withdraw it to your linked Indian bank account. PayPal applies a currency conversion markup on top of the wholesale exchange rate—often reducing your effective INR rate by ₹3 to ₹4 per dollar.</p></details>
+  <details><summary>How much do I lose on a $500 US client payment to India via PayPal?</summary><p>With 4.40% + $0.30 transaction fees ($22.30) plus an illustrative 4% FX spread (~$20.00), total hidden + visible costs can reach roughly $42.30 (around 8.46%), leaving ~₹42,100 instead of ~₹46,000 at ₹92/USD.</p></details>
+  <details><summary>Does PayPal India charge GST on its transaction fees?</summary><p>PayPal India may apply 18% GST on the PayPal service fee component itself (not on your full invoice). If you are registered under GST for export of services (LUT), consult your CA regarding FIRC and input credit.</p></details>
 </section>
-</article>
 </main>
 <footer>
   <div class="wrap footer-grid">
