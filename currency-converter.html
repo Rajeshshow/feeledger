@@ -14,6 +14,32 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
   <link rel="stylesheet" href="/styles.css">
+  <style>
+    .alt-compare{margin-top:1.5rem;padding:1.5rem}
+    .alt-compare-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.75rem;margin-bottom:1rem}
+    .alt-compare-head h2{margin:0}
+    .alt-compare-head p{margin:.25rem 0 0;opacity:.85;font-size:.95rem}
+    .alt-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .alt-table{width:100%;border-collapse:collapse;min-width:600px;font-size:.92rem}
+    .alt-table th,.alt-table td{padding:.85rem .75rem;text-align:left;border-bottom:1px solid rgba(16,62,50,.14);vertical-align:middle}
+    .alt-table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75;font-weight:700}
+    .alt-table tr:last-child td{border-bottom:none}
+    .alt-highlight{background:rgba(16,62,50,.05)}
+    .alt-badge{display:inline-block;margin-left:.4rem;padding:.15rem .45rem;border-radius:999px;font-size:.72rem;font-weight:700;background:#103e32;color:#bde5bd;vertical-align:middle}
+    .alt-cost-high{color:#b42318;font-weight:700}
+    .alt-cost-low{color:#0f6b46;font-weight:700}
+    .alt-btn{display:inline-block;padding:.48rem .85rem;border-radius:8px;font-size:.84rem;font-weight:600;text-decoration:none;white-space:nowrap;background:#103e32;color:#fff;transition:opacity .15s ease}
+    .alt-btn:hover{opacity:.88}
+    .alt-btn-muted{background:transparent;color:inherit;border:1px solid rgba(16,62,50,.28);opacity:.8}
+    .alt-note{margin:.9rem 0 0;font-size:.82rem;opacity:.75;line-height:1.5}
+    [data-theme="dark"] .alt-table th,[data-theme="dark"] .alt-table td{border-bottom-color:rgba(189,229,189,.14)}
+    [data-theme="dark"] .alt-highlight{background:rgba(189,229,189,.07)}
+    [data-theme="dark"] .alt-badge{background:#bde5bd;color:#103e32}
+    [data-theme="dark"] .alt-cost-high{color:#fda29b}
+    [data-theme="dark"] .alt-cost-low{color:#7ee2a8}
+    [data-theme="dark"] .alt-btn{background:#bde5bd;color:#103e32}
+    [data-theme="dark"] .alt-btn-muted{background:transparent;color:inherit;border-color:rgba(189,229,189,.28)}
+  </style>
   <script defer src="/script.js"></script>
   <script type="application/ld+json">
 {
@@ -185,6 +211,62 @@
     </div>
   </div>
 </section>
+
+<section id="fx-alternatives" class="card alt-compare" aria-labelledby="fx-alt-title">
+  <div class="alt-compare-head">
+    <div>
+      <h2 id="fx-alt-title">Lower-FX transfer options for international freelancers</h2>
+      <p>How much hidden exchange-rate markup + conversion fees typically cost on a <strong>$1,000 USD</strong> international payout.</p>
+    </div>
+  </div>
+  <div class="alt-table-wrap">
+    <table class="alt-table">
+      <thead>
+        <tr>
+          <th>Transfer Method</th>
+          <th>Exchange Rate &amp; FX Spread</th>
+          <th>Est. FX Cost on $1,000</th>
+          <th>Best For</th>
+          <th>Check Rates</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="alt-highlight">
+          <td><strong>Wise</strong> <span class="alt-badge">Mid-Market Rate</span></td>
+          <td>Real mid-market rate (0% markup) + ~0.5%–1% upfront fee</td>
+          <td class="alt-cost-low">~$6 – $12 (~0.6%–1.2%)</td>
+          <td>Direct US/UK/EU/AUD clients &amp; transparent INR payouts</td>
+          <!-- REPLACE HREF BELOW WITH YOUR WISE AFFILIATE LINK ONCE APPROVED -->
+          <td><a class="alt-btn" href="https://wise.com/" target="_blank" rel="noopener noreferrer">Check Wise →</a></td>
+        </tr>
+        <tr>
+          <td><strong>Payoneer</strong></td>
+          <td>Up to ~2%–3% conversion spread + 0%–1% receive fee</td>
+          <td class="alt-cost-low">~$20 – $30 (~2%–3%)</td>
+          <td>Upwork, Fiverr &amp; global freelance marketplace payouts</td>
+          <!-- REPLACE HREF BELOW WITH YOUR PAYONEER AFFILIATE LINK ONCE APPROVED -->
+          <td><a class="alt-btn" href="https://www.payoneer.com/" target="_blank" rel="noopener noreferrer">Check Payoneer →</a></td>
+        </tr>
+        <tr>
+          <td><strong>Traditional Bank Wire</strong></td>
+          <td>~2%–3.5% retail bank FX spread + SWIFT / intermediary fees</td>
+          <td class="alt-cost-high">~$25 – $50 (~2.5%–5%)</td>
+          <td>Large corporate retainers where clients insist on SWIFT</td>
+          <td><a class="alt-btn alt-btn-muted" href="#fx-title">Compare above</a></td>
+        </tr>
+        <tr>
+          <td><strong>PayPal Retail FX</strong></td>
+          <td>~3%–4% hidden FX spread (plus 3.49%–4.40% receive fee)</td>
+          <td class="alt-cost-high">~$35 – $40+ (FX only)</td>
+          <td>Small one-off invoices &amp; fast client checkout</td>
+          <td><a class="alt-btn alt-btn-muted" href="/paypal-fee-calculator-india">PayPal calc →</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="alt-note">Illustrative estimates for cross-border freelance payouts. Actual exchange rates, transfer fees, and FIRA/e-FIRC support depend on your currency corridor and account type—always check live rates on the provider’s site before transferring.</p>
+</section>
+
 <div class="ad-slot"><!-- AdSense Slot: Below Results --></div>
 <article class="guide">
   <section>
