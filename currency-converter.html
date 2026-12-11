@@ -15,7 +15,14 @@
   <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .alt-compare{margin-top:1.5rem;padding:1.5rem}
+    .fx-explainer{max-width:100%;margin:1.75rem 0 0;padding:1.5rem 1.75rem;border-radius:16px;background:rgba(16,62,50,.045);border:1px solid rgba(16,62,50,.12)}
+    .fx-explainer-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:1.75rem;align-items:start}
+    .fx-explainer h2,.fx-explainer h3{margin-top:0}
+    .fx-explainer h3{margin-bottom:.5rem;font-size:1.05rem}
+    .fx-explainer p:last-child{margin-bottom:0}
+    .fx-formula{display:block;margin:.75rem 0;padding:.75rem .9rem;border-radius:10px;background:rgba(255,255,255,.78);border:1px solid rgba(16,62,50,.1);font-size:.86rem;line-height:1.7;overflow-x:auto}
+    .fx-formula code{background:transparent;padding:0}
+    .alt-compare{margin-top:1.75rem;padding:1.5rem 1.75rem}
     .alt-compare-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.75rem;margin-bottom:1rem}
     .alt-compare-head h2{margin:0}
     .alt-compare-head p{margin:.25rem 0 0;opacity:.85;font-size:.95rem}
@@ -32,6 +39,11 @@
     .alt-btn:hover{opacity:.88}
     .alt-btn-muted{background:transparent;color:inherit;border:1px solid rgba(16,62,50,.28);opacity:.8}
     .alt-note{margin:.9rem 0 0;font-size:.82rem;opacity:.75;line-height:1.5}
+    .faq-card{max-width:100%;margin:1.75rem 0 2.5rem;padding:1.5rem 1.75rem}
+    .faq-card h2{margin-top:0}
+    .faq-card details:last-of-type{border-bottom:none}
+    [data-theme="dark"] .fx-explainer{background:rgba(189,229,189,.05);border-color:rgba(189,229,189,.14)}
+    [data-theme="dark"] .fx-formula{background:rgba(0,0,0,.22);border-color:rgba(189,229,189,.12)}
     [data-theme="dark"] .alt-table th,[data-theme="dark"] .alt-table td{border-bottom-color:rgba(189,229,189,.14)}
     [data-theme="dark"] .alt-highlight{background:rgba(189,229,189,.07)}
     [data-theme="dark"] .alt-badge{background:#bde5bd;color:#103e32}
@@ -39,6 +51,10 @@
     [data-theme="dark"] .alt-cost-low{color:#7ee2a8}
     [data-theme="dark"] .alt-btn{background:#bde5bd;color:#103e32}
     [data-theme="dark"] .alt-btn-muted{background:transparent;color:inherit;border-color:rgba(189,229,189,.28)}
+    @media (max-width:760px){
+      .fx-explainer,.alt-compare,.faq-card{padding:1.25rem}
+      .fx-explainer-grid{grid-template-columns:1fr;gap:1.15rem}
+    }
   </style>
   <script defer src="/script.js"></script>
   <script type="application/ld+json">
@@ -112,7 +128,6 @@
       <a href="/invoice-generator">Invoice</a>
     </nav>
     <div class="header-actions">
-      
       <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
     </div>
   </div>
@@ -212,6 +227,23 @@
   </div>
 </section>
 
+<article class="guide fx-explainer">
+  <div class="fx-explainer-grid">
+    <div>
+      <h2>How FX spread math works</h2>
+      <div class="fx-formula">
+        <code>Effective Rate = Mid-Market Rate × (1 − Spread %)</code><br>
+        <code>Hidden FX Cost = (Amount × Mid-Market Rate) − (Amount × Effective Rate)</code>
+      </div>
+      <p class="sources">Rate sources · <a href="https://frankfurter.dev/">Frankfurter API (ECB data)</a> · <a href="https://www.exchangerate-api.com/">ExchangeRate-API Open Access</a></p>
+    </div>
+    <div>
+      <h3>Example · $1,000 USD to INR</h3>
+      <p>At a mid-market rate of ₹92.00/USD, $1,000 is worth ₹92,000. A 4% FX spread lowers your rate to ₹88.32/USD, costing ₹3,680 invisibly even if a platform advertises "zero transfer fee." Compare with our <a href="/paypal-fee-calculator-india">PayPal Fees India Calculator</a>.</p>
+    </div>
+  </div>
+</article>
+
 <section id="fx-alternatives" class="card alt-compare" aria-labelledby="fx-alt-title">
   <div class="alt-compare-head">
     <div>
@@ -268,22 +300,14 @@
 </section>
 
 <div class="ad-slot"><!-- AdSense Slot: Below Results --></div>
-<article class="guide">
-  <section>
-    <h2>How FX spread math works</h2>
-    <p><code>Effective Rate = Mid-Market Rate × (1 − Spread %)</code><br>
-    <code>Hidden FX Cost = (Amount × Mid-Market Rate) − (Amount × Effective Rate)</code></p>
-    <h3>Example · $1,000 USD to INR</h3>
-    <p>At a mid-market rate of ₹92.00/USD, $1,000 is worth ₹92,000. A 4% FX spread lowers your rate to ₹88.32/USD, costing ₹3,680 invisibly even if a platform advertises "zero transfer fee." Compare with our <a href="/paypal-fee-calculator-india">PayPal Fees India Calculator</a>.</p>
-    <p class="sources">Rate sources · <a href="https://frankfurter.dev/">Frankfurter API (ECB data)</a> · <a href="https://www.exchangerate-api.com/">ExchangeRate-API Open Access</a></p>
-  </section>
-  <section id="faq"><h2>Frequently asked questions</h2>
-<details><summary>Where do the live exchange rates come from?</summary><p>FeeLedger fetches live daily reference exchange rates from open public APIs (Frankfurter / ExchangeRate-API). If offline, built-in fallback estimates are used and you can type any custom rate directly.</p></details>
-<details><summary>Why is my bank or PayPal rate lower than the mid-market rate?</summary><p>The mid-market rate is the wholesale rate banks trade at. Payment platforms like PayPal typically add a 3%–4% FX spread, traditional bank wires often add 2%–3.5%, and low-cost transfer services usually charge 0.4%–1%.</p></details>
-<details><summary>How much does a 4% currency spread cost on $1,000?</summary><p>At 1 USD = ₹92, $1,000 equals ₹92,000 at mid-market. A 4% hidden currency spread cuts your rate to ₹88.32—costing you ₹3,680 on a single payout before transaction fees.</p></details>
-<details><summary>Can I test my bank’s exact conversion rate?</summary><p>Yes. Edit the Exchange Rate box directly or adjust the FX spread percentage to compare your bank’s rate against the live mid-market payout.</p></details>
+
+<section id="faq" class="guide card faq-card">
+  <h2>Frequently asked questions</h2>
+  <details><summary>Where do the live exchange rates come from?</summary><p>FeeLedger fetches live daily reference exchange rates from open public APIs (Frankfurter / ExchangeRate-API). If offline, built-in fallback estimates are used and you can type any custom rate directly.</p></details>
+  <details><summary>Why is my bank or PayPal rate lower than the mid-market rate?</summary><p>The mid-market rate is the wholesale rate banks trade at. Payment platforms like PayPal typically add a 3%–4% FX spread, traditional bank wires often add 2%–3.5%, and low-cost transfer services usually charge 0.4%–1%.</p></details>
+  <details><summary>How much does a 4% currency spread cost on $1,000?</summary><p>At 1 USD = ₹92, $1,000 equals ₹92,000 at mid-market. A 4% hidden currency spread cuts your rate to ₹88.32—costing you ₹3,680 on a single payout before transaction fees.</p></details>
+  <details><summary>Can I test my bank’s exact conversion rate?</summary><p>Yes. Edit the Exchange Rate box directly or adjust the FX spread percentage to compare your bank’s rate against the live mid-market payout.</p></details>
 </section>
-</article>
 </main>
 <footer>
   <div class="wrap footer-grid">
