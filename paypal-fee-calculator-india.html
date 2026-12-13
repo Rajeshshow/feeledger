@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>PayPal Fee Calculator India (USD to INR Export Fees) | FeeLedger</title>
-  <meta name="description" content="Calculate exact PayPal India international freelance fees (4.4% + $0.30), hidden USD to INR currency conversion spread, and final INR bank payout.">
+  <meta name="description" content="Estimate PayPal India international freelance fees (4.4% + $0.30), hidden USD to INR currency conversion spread, and final INR bank payout.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PayPal Fee Calculator India (USD to INR Export Fees) | FeeLedger">
-  <meta property="og:description" content="Calculate exact PayPal India international freelance fees (4.4% + $0.30), hidden USD to INR currency conversion spread, and final INR bank payout.">
+  <meta property="og:description" content="Estimate PayPal India international freelance fees (4.4% + $0.30), hidden USD to INR currency conversion spread, and final INR bank payout.">
   <link rel="canonical" href="https://feeledger.pages.dev/paypal-fee-calculator-india">
   <meta property="og:url" content="https://feeledger.pages.dev/paypal-fee-calculator-india">
   <meta name="theme-color" content="#103c30">
@@ -83,7 +83,7 @@
           "name": "How much does PayPal India charge freelancers for international payments?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "PayPal India\u2019s published standard rate for receiving international commercial payments in USD is 4.40% + a $0.30 USD fixed fee, plus a currency conversion spread (commonly around 3%\u20134% above the base exchange rate) when funds auto-withdraw to your Indian bank account in INR."
+            "text": "For international commercial payments in USD, PayPal India charges 4.40% plus $0.30. Converting received payments to INR carries a 3% markup over the base exchange rate."
           }
         },
         {
@@ -91,7 +91,7 @@
           "name": "Why do I receive less INR than the Google USD-to-INR rate?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Indian PayPal accounts automatically convert received USD into INR and withdraw it to your linked Indian bank account. PayPal applies a currency conversion markup on top of the wholesale exchange rate\u2014often reducing your effective INR rate by \u20b93 to \u20b94 per dollar."
+            "text": "PayPal uses its own base rate and adds a conversion markup. The calculator estimates a 3% cost on the amount left after transaction fees. Check the actual rate in your PayPal account."
           }
         },
         {
@@ -99,7 +99,7 @@
           "name": "How much do I lose on a $500 US client payment to India via PayPal?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "With 4.40% + $0.30 transaction fees ($22.30) plus an illustrative 4% FX spread (~$20.00), total hidden + visible costs can reach roughly $42.30 (around 8.46%), leaving ~\u20b942,100 instead of ~\u20b946,000 at \u20b992/USD."
+            "text": "A $500 payment leaves $477.70 after $22.30 in fees. The estimated 3% conversion cost is $14.33, leaving $463.37, or approximately ₹42,630.04 at ₹92 per dollar."
           }
         },
         {
@@ -116,7 +116,7 @@
 }
   </script>
 </head>
-<body id="home" data-page="fee-calc" data-default-platform="paypal" data-default-mode="breakdown" data-paypal-preset="india_export" data-paypal-convert="4" data-default-payout="INR">
+<body id="home" data-page="fee-calc" data-default-platform="paypal" data-default-mode="breakdown" data-paypal-preset="india_export" data-paypal-convert="3" data-default-payout="INR">
 <header>
   <div class="wrap top">
     <a href="/" class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>FeeLedger</a>
@@ -204,7 +204,7 @@
       </select>
       <label class="check" id="pp-cross-wrap"><input type="checkbox" id="pp-cross"> International client surcharge (+1.50%)</label>
       <label for="pp-convert">Currency conversion markup (%)</label>
-      <input type="number" id="pp-convert" min="0" step=".01" value="0">
+      <input type="number" id="pp-convert" min="0" step=".01" value="3">
     </div>
     <div class="settings" data-settings="custom" hidden>
       <label for="custom-rate">Percentage fee (%)</label>
@@ -286,23 +286,23 @@
       <p>When an Indian freelancer receives an international payment in USD through PayPal, two separate costs reduce the final INR credited to your bank account:</p>
       <ol>
         <li><strong>International transaction fee:</strong> Standard published rate of <strong>4.40% + $0.30 USD</strong> fixed fee (varies by currency and merchant volume).</li>
-        <li><strong>Currency conversion spread:</strong> PayPal India automatically sweeps funds to your Indian bank in INR using PayPal’s retail conversion rate, which typically includes a <strong>3%–4%</strong> spread over the mid-market rate.</li>
+        <li><strong>Currency conversion spread:</strong> PayPal lists a 3% markup over its base rate for converting received payments. We estimate the cost as 3% of the balance after fees. Your actual exchange rate may differ.</li>
       </ol>
       <div class="fx-formula">
         <strong>Formula (USD to INR):</strong><br>
-        <code>Effective INR = [Gross USD × (1 − 0.044 − FX Spread) − $0.30] × Mid-Market INR Rate</code>
+        <code>Estimated INR ≈ (Gross USD × 0.956 − $0.30) × (1 − FX spread) × INR per USD</code>
       </div>
-      <p class="sources">Official sources · <a href="https://www.paypal.com/in/webapps/mpp/paypal-fees">PayPal India commercial &amp; international fees</a> · <a href="https://www.paypal.com/in/webapps/mpp/ua/useragreement-full">PayPal India User Agreement</a></p>
+      <p class="sources">Official sources · <a href="https://www.paypal.com/in/business/paypal-business-fees">PayPal India commercial &amp; international fees</a> · <a href="https://www.paypal.com/in/webapps/mpp/ua/useragreement-full">PayPal India User Agreement</a></p>
     </div>
     <div>
       <h3>Practical India example · $500 US client invoice (at 1 USD = ₹92)</h3>
       <ul>
         <li><strong>Mid-market value of $500:</strong> ₹46,000.00</li>
         <li><strong>PayPal 4.40% + $0.30 fee:</strong> $22.30 (~₹2,051.60)</li>
-        <li><strong>Typical 4% FX conversion spread:</strong> ~$20.00 (~₹1,840.00)</li>
-        <li><strong>Estimated INR in Indian bank:</strong> ~<strong>₹42,108</strong> (effective total cost ~8.46%)</li>
+        <li><strong>Estimated FX cost on $477.70 at 3%:</strong> $14.33 (₹1,318.36)</li>
+        <li><strong>Estimated INR in Indian bank:</strong> ~<strong>₹42,630.04</strong> (effective total cost ~7.33%)</li>
       </ul>
-      <p>Use the <strong>Currency conversion markup (%)</strong> box above (pre-set to 4% for realism—set it to 0% to see transaction fee only) and check the <strong>Local bank payout estimate</strong> in INR right inside the receipt card.</p>
+      <p>Use the <strong>Currency conversion markup (%)</strong> box above (default 3%). Set it to 0% if your rate already includes conversion costs (or to see transaction fees only) and check the <strong>Local bank payout estimate</strong> in INR right inside the receipt card.</p>
     </div>
   </div>
 </article>
@@ -328,10 +328,10 @@
       <tbody>
         <tr>
           <td><strong>PayPal India</strong></td>
-          <td>4.40% + $0.30 + ~3%–4% FX spread</td>
-          <td class="alt-cost-high">~$37 – $42 (~8%)</td>
+          <td>4.40% + $0.30 + 3% estimated FX spread</td>
+          <td class="alt-cost-high">~$36.63 (7.33%)</td>
           <td>Small one-off payments &amp; fast client checkout</td>
-          <td><a class="alt-btn alt-btn-muted" href="https://www.paypal.com/in/webapps/mpp/paypal-fees" target="_blank" rel="noopener noreferrer">Official fees</a></td>
+          <td><a class="alt-btn alt-btn-muted" href="https://www.paypal.com/in/business/paypal-business-fees" target="_blank" rel="noopener noreferrer">Official fees</a></td>
         </tr>
         <tr class="alt-highlight">
           <td><strong>Wise Business</strong> <span class="alt-badge">Lowest FX</span></td>
@@ -357,10 +357,10 @@
 
 <section id="faq" class="guide card faq-card">
   <h2>Frequently asked questions</h2>
-  <details><summary>How much does PayPal India charge freelancers for international payments?</summary><p>PayPal India’s published standard rate for receiving international commercial payments in USD is 4.40% + a $0.30 USD fixed fee, plus a currency conversion spread (commonly around 3%–4% above the base exchange rate) when funds auto-withdraw to your Indian bank account in INR.</p></details>
-  <details><summary>Why do I receive less INR than the Google USD-to-INR rate?</summary><p>Indian PayPal accounts automatically convert received USD into INR and withdraw it to your linked Indian bank account. PayPal applies a currency conversion markup on top of the wholesale exchange rate—often reducing your effective INR rate by ₹3 to ₹4 per dollar.</p></details>
-  <details><summary>How much do I lose on a $500 US client payment to India via PayPal?</summary><p>With 4.40% + $0.30 transaction fees ($22.30) plus an illustrative 4% FX spread (~$20.00), total hidden + visible costs can reach roughly $42.30 (around 8.46%), leaving ~₹42,100 instead of ~₹46,000 at ₹92/USD.</p></details>
-  <details><summary>Does PayPal India charge GST on its transaction fees?</summary><p>PayPal India may apply 18% GST on the PayPal service fee component itself (not on your full invoice). If you are registered under GST for export of services (LUT), consult your CA regarding FIRC and input credit.</p></details>
+  <details><summary>How much does PayPal India charge freelancers for international payments?</summary><p>For international commercial payments in USD, PayPal India charges 4.40% plus $0.30. Converting received payments to INR carries a 3% markup over the base exchange rate.</p></details>
+  <details><summary>Why do I receive less INR than the Google USD-to-INR rate?</summary><p>PayPal uses its own base rate and adds a conversion markup. The calculator estimates a 3% cost on the amount left after transaction fees. Check the actual rate in your PayPal account.</p></details>
+  <details><summary>How much do I lose on a $500 US client payment to India via PayPal?</summary><p>A $500 payment leaves $477.70 after $22.30 in fees. The estimated 3% conversion cost is $14.33, leaving $463.37, or approximately ₹42,630.04 at ₹92 per dollar.</p></details>
+  <details><summary>Does PayPal India charge GST on its transaction fees?</summary><p>For international commercial payments in USD, PayPal India charges 4.40% plus $0.30. Converting received payments to INR carries a 3% markup over the base exchange rate.</p></details>
 </section>
 </main>
 <footer>
