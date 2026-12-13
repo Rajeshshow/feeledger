@@ -56,7 +56,7 @@
           "name": "How does the calculator handle currency conversion fees?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The markup you enter adds to the total percentage applied to the gross invoice. Providers may instead apply a spread to the amount they convert after other deductions. Check your payout preview for the actual exchange rate."
+            "text": "For PayPal India, we estimate the conversion cost on the balance after transaction fees. Other presets apply the entered markup to the gross amount. Set it to zero if your exchange rate already includes the spread."
           }
         },
         {
@@ -269,8 +269,9 @@
       <tbody>
         <tr><th scope="row">Upwork</th><td>0–15% per contract</td><td>Use the exact rate shown on your offer. Direct to Local Bank typically costs $0.99 per payout; Payoneer usually costs $2.</td></tr>
         <tr><th scope="row">Fiverr</th><td>Flat 20%</td><td>Applies to orders, gig extras, and tips. Bank transfers via Payoneer often carry $1–$3 withdrawal charges plus FX spread.</td></tr>
-        <tr><th scope="row">PayPal US</th><td>2.99–3.49% + $0.49</td><td>US Checkout/Invoicing is 3.49% + $0.49; Standard Goods &amp; Services is 2.99%. International clients can add +1.50% plus FX spread.</td></tr>
-        <tr><th scope="row">PayPal India (Export)</th><td>4.40% + $0.30 + FX</td><td>International commercial receipts carry 4.40% + $0.30 USD plus retail USD-to-INR conversion spread (commonly 3–4%).</td></tr>
+        <tr><th scope="row">PayPal US · Goods &amp; Services</th><td>2.99%</td><td>Domestic payments sent as Goods &amp; Services have no fixed fee.</td></tr>
+        <tr><th scope="row">PayPal US · Checkout</th><td>3.49% + $0.49</td><td>Domestic PayPal Checkout payments in USD. International payments may incur additional fees.</td></tr>
+        <tr><th scope="row">PayPal India (Export)</th><td>4.40% + $0.30 + FX</td><td>International commercial receipts carry 4.40% + $0.30 USD plus a 3% markup on the base exchange rate when converting received funds to INR.</td></tr>
       </tbody>
     </table></div>
     <p>Always confirm your contract tier, payment method, and settlement currency before quoting—cross-border markups can easily double your effective fee.</p>
@@ -302,7 +303,7 @@
   <section id="faq"><h2>Frequently asked questions</h2>
 <details><summary>Does changing the currency convert the amount?</summary><p>Switching currency converts your amount and USD-based platform fees using the latest daily exchange rate loaded when online, or a built-in fallback rate if offline. For any non-USD currency, you can edit the rate at any time to match your bank or provider.</p></details>
 <details><summary>How does the local bank payout estimate work?</summary><p>If you invoice a client in USD and withdraw to INR, EUR, or another currency, the Local Bank Payout box converts your net take-home using the live exchange rate so you can see what reaches your local account before any bank FX spread.</p></details>
-<details><summary>How does the calculator handle currency conversion fees?</summary><p>The markup you enter adds to the total percentage applied to the gross invoice. Providers may instead apply a spread to the amount they convert after other deductions. Check your payout preview for the actual exchange rate.</p></details>
+<details><summary>How does the calculator handle currency conversion fees?</summary><p>For PayPal India, we estimate the conversion cost on the balance after transaction fees. Other presets apply the entered markup to the gross amount. Set it to zero if your exchange rate already includes the spread.</p></details>
 <details><summary>Does take-home pay include income tax?</summary><p>Take-home pay here means the amount left after platform, fixed, and withdrawal fees. Set aside income tax, GST/VAT if applicable, and business expenses separately.</p></details>
 <details><summary>Why does the visual comparison differ from my receipt?</summary><p>The visual comparison holds standard rates constant (Direct 0%, PayPal US 3.49% + $0.49, Upwork 10%, Fiverr 20%) without withdrawal fees so you can compare platforms cleanly, while your receipt follows your exact custom settings.</p></details>
 </section>
