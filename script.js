@@ -37,13 +37,19 @@
   }
 
   // Shared core calculation engine: fees rounded to nearest cent FIRST, then net = gross - fees.
-  function calculatePlatformTotals(amountCents, mode, { rate, fixed, withdraw }) {
+  function calculatePlatformTotals(amountCents, mode, { rate, fixed, withdraw, fx = 0n }) {
+    // Undo the spread before undoing the transaction fee for reverse quotes.
+    const beforeFx = mode === "reverse" && fx
+      ? nearest(amountCents * WHOLE_RATE, WHOLE_RATE - fx)
+      : amountCents;
     const gross = mode === "reverse"
-      ? nearest((amountCents + fixed + withdraw) * WHOLE_RATE, WHOLE_RATE - rate)
+      ? nearest((beforeFx + fixed + withdraw) * WHOLE_RATE, WHOLE_RATE - rate)
       : amountCents;
     const percentageFee = nearest(gross * rate, WHOLE_RATE);
-    const fees = percentageFee + fixed + withdraw;
-    return { gross, percentageFee, fixed, withdraw, fees, net: gross - fees };
+    const remaining = gross - percentageFee - fixed - withdraw;
+    const fxFee = remaining > 0n ? nearest(remaining * fx, WHOLE_RATE) : 0n;
+    const fees = percentageFee + fixed + withdraw + fxFee;
+    return { gross, percentageFee, fixed, withdraw, fxFee, fees, net: gross - fees };
   }
 
   function formatMoneyCents(cents, currency) {
@@ -389,7 +395,26 @@
       }
     }
 
+    const fxRow = document.createElement("div");
+    fxRow.innerHTML = '<span id="fx-fee-label"></span><b id="fx-fee"></b>';
+    fxRow.hidden = true;
+    byId("fixed").parentElement.after(fxRow);
+
+    // Keep custom India and US spreads separate when switching presets.
+    const ppMethod = byId("pp-rate");
+    const ppMarkup = byId("pp-convert");
+    let indiaSelected = ppMethod.value === "india_export";
+    const spreads = { true: "3", false: "0" };
+    function syncSpread() {
+      const next = ppMethod.value === "india_export";
+      if (next === indiaSelected) return;
+      spreads[indiaSelected] = ppMarkup.value;
+      ppMarkup.value = spreads[next];
+      indiaSelected = next;
+    }
+
     function settings() {
+      let fx = 0n;
       let rate = 0n, fixed = 0n, withdraw = 0n;
       const ppCrossWrap = byId("pp-cross-wrap");
       if (platform === "upwork") {
@@ -410,9 +435,14 @@
         else if (method === "goods") { baseRate = 2990000n; baseFixedUsd = 0n; }
         else if (method === "card") { baseRate = 2990000n; baseFixedUsd = 49n; }
         else if (isIndiaExport) { baseRate = 4400000n; baseFixedUsd = 30n; }
+        const markup = inputValue("pp-convert", 6, "conversion markup", true);
+        if (isIndiaExport) {
+          fx = markup;
+          if (fx >= WHOLE_RATE) throw new Error("Conversion markup must be below 100%.");
+        }
         rate = baseRate
           + (!isIndiaExport && byId("pp-cross").checked ? 1500000n : 0n)
-          + inputValue("pp-convert", 6, "conversion markup", true);
+          + (isIndiaExport ? 0n : markup);
         fixed = baseFixedUsd ? convertUsd(baseFixedUsd) : 0n;
       } else {
         rate = inputValue("custom-rate", 6, "percentage fee");
@@ -421,7 +451,7 @@
       if (rate >= WHOLE_RATE && mode === "reverse") {
         throw new Error("The combined percentage must be below 100% to calculate a reverse quote.");
       }
-      return { rate, fixed, withdraw };
+      return { rate, fixed, withdraw, fx };
     }
 
     function clearVisualComparison(message) {
@@ -495,6 +525,8 @@
       all("[data-cur-symbol]").forEach(el => { el.textContent = symbol; });
       set("rate-read", byId("up-rate").value + "%");
       set("receipt-platform", names[platform]);
+      syncSpread();
+      fxRow.hidden = true;
 
       let amount;
       let validRate = false;
@@ -512,6 +544,9 @@
         set("percent-label", `Percentage fee (${percent(terms.rate)})`);
         set("percent", money(-percentageFee));
         set("fixed", money(-fixed));
+        fxRow.hidden = !terms.fx;
+        set("fx-fee-label", "FX after fees (" + percent(terms.fx) + ")");
+        set("fx-fee", money(-result.fxFee));
         set("withdrawal", money(-withdraw));
         set("total-fees", money(-fees));
         set("net", money(net));
@@ -537,6 +572,7 @@
           `Gross quote: ${money(gross)}`,
           `Percentage fee (${percent(terms.rate)}): ${money(percentageFee)}`,
           `Fixed fee: ${money(fixed)}`,
+          ...(terms.fx ? [`FX after fees (${percent(terms.fx)}): ${money(result.fxFee)}`] : []),
           `Withdrawal fee: ${money(withdraw)}`,
           `Total fees: ${money(fees)} (${feeText})`,
           `Final take-home: ${money(net)}`
