@@ -372,14 +372,6 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
 }
 
 /* Clean PDF Print Styles for Invoice Generator */
-@media print {
-  header, footer, .no-print, .ad-slot { display: none !important; }
-  body { background: #fff !important; color: #000 !important; }
-  .wrap { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
-  .invoice-workspace { display: block !important; margin: 0 !important; }
-  .inv-preview-wrap { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
-  .inv-sheet { border: 0 !important; padding: 0 !important; }
-}
 
 select option {
   background: var(--surface);
@@ -435,7 +427,26 @@ select option {
   .inv-totals > div { gap: 8px; flex-wrap: wrap; }
 }
 @media print {
+  header, footer, .no-print, .ad-slot { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .wrap { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+  .invoice-workspace { display: block !important; margin: 0 !important; }
+  .inv-preview-wrap { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  .inv-sheet { border: 0 !important; padding: 0 !important; }
   .inv-table-wrap { overflow: visible; }
   .inv-table tr, .inv-totals { break-inside: avoid; }
   #toast { display: none !important; }
 }
+
+.skip-link {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 10000;
+  padding: 12px 18px;
+  background: #103e32;
+  color: white;
+  border-radius: 6px;
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: none; outline: 3px solid #ddb365; }
+#main-content { scroll-margin-top: 90px; }

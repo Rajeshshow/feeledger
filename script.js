@@ -13,6 +13,22 @@
   const globalFxDates = { USD: "", EUR: "", GBP: "", CAD: "", AUD: "", INR: "" };
   let liveState = "loading"; // "loading" | "done"
   const liveListeners = [];
+  // Only provider rates are cached. User overrides stay in memory.
+  const rateKey = code => "fl-public-rate-v1-" + code;
+  const fresh = date => {
+    const age = Date.now() - Date.parse(date);
+    return age >= 0 && age < 7 * 86400000;
+  };
+  for (const code of Object.keys(fxRates)) {
+    if (code === "USD") continue;
+    try {
+      const key = rateKey(code);
+      const entry = JSON.parse(localStorage.getItem(key));
+      if (entry && fresh(entry.date) && Number.isFinite(entry.rate) && entry.rate > 0) {
+        fxRates[code] = entry.rate;
+      } else if (entry) localStorage.removeItem(key);
+    } catch {}
+  }
 
   // ---------------------------------------------------------------------------
   // 1. Shared Exact Integer-Cent Arithmetic (used across Fee Calc & Comparison)
@@ -223,6 +239,11 @@
             fxRates[code] = Number(r.toFixed(4));
             globalFxSources[code] = "live";
             globalFxDates[code] = srcDate;
+            if (fresh(srcDate)) {
+              try {
+                localStorage.setItem(rateKey(code), JSON.stringify({rate: fxRates[code], date: srcDate}));
+              } catch {}
+            }
           }
         }
       } catch {
@@ -300,7 +321,7 @@
     }
 
     let summary = "";
-    const fxRateStrings = { USD: "1", EUR: "0.92", GBP: "0.79", CAD: "1.38", AUD: "1.53", INR: "92" };
+    const fxRateStrings = Object.fromEntries(Object.entries(fxRates).map(([k,v]) => [k, String(v)]));
     const rateSources = makeInitialSources();
     const rateDates = makeInitialDates();
     const fxInput = byId("fx-rate");
@@ -703,7 +724,7 @@
   // PAGE B: Dedicated Platform Comparison Page (USES SHARED EXACT CENT ENGINE!)
   // ===========================================================================
   if (pageType === "platform-compare") {
-    const pcFxStrings = { USD: "1", EUR: "0.92", GBP: "0.79", CAD: "1.38", AUD: "1.53", INR: "92" };
+    const pcFxStrings = Object.fromEntries(Object.entries(fxRates).map(([k,v]) => [k, String(v)]));
     const pcSources = makeInitialSources();
     const pcDates = makeInitialDates();
     const pcManual = new Set();
