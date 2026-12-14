@@ -1,0 +1,80 @@
+name: FeeLedger IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', 'ede5e68e70e5489cbf64b171399f6aa5.txt', '.github/workflows/indexnow.yml']
+  workflow_dispatch:
+    inputs:
+      page:
+        description: 'Root HTML file to submit, e.g. guides.html (leave empty for a key check only)'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check production and notify IndexNow
+        env:
+          BEFORE: ${{ github.event.before }}
+          PAGE: ${{ inputs.page }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, time
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.error import URLError
+          host = 'feeledger.pages.dev'
+          base = 'https://' + host + '/'
+          key = 'ede5e68e70e5489cbf64b171399f6aa5'
+          keyfile = key + '.txt'
+          assert Path(keyfile).read_text().strip() == key
+          before = os.getenv('BEFORE', '')
+          page = os.getenv('PAGE', '').strip()
+          valid = re.compile(r'[a-z0-9-]+\.html').fullmatch
+          if before and before != '0'*40:
+              files = subprocess.check_output(['git','diff','--name-only','--no-renames',before,'HEAD'],text=True).splitlines()
+          elif page:
+              if not valid(page) or not Path(page).is_file():
+                  raise SystemExit('Enter an existing root HTML filename.')
+              files = [page]
+          else:
+              files = []
+          pages = {base + ('' if f == 'index.html' else f[:-5]): Path(f) for f in files if valid(f) and f != '404.html'}
+          def clean(s):
+              return re.sub(r'<!-- Cloudflare Pages Analytics -->.*?<!-- Cloudflare Pages Analytics -->','',s,flags=re.S).strip()
+          def ready(url, path):
+              try:
+                  req = Request(url,headers={'Cache-Control':'no-cache'})
+                  with urlopen(req,timeout=12) as response:
+                      body = response.read().decode('utf-8')
+                      if not path.exists():
+                          return response.url != url or clean(body) == clean(Path('index.html').read_text())
+                      return response.url == url and clean(body) == clean(path.read_text())
+              except (URLError,TimeoutError) as e:
+                  return not path.exists() and getattr(e,'code',0) in (404,410)
+          pending = {base+keyfile:Path(keyfile), **pages}
+          for attempt in range(20):
+              pending = {url:p for url,p in pending.items() if not ready(url,p)}
+              if not pending:
+                  break
+              print('Waiting for production',list(pending),flush=True)
+              time.sleep(15)
+          if pending:
+              raise SystemExit('Production mismatch. Nothing submitted. Check deployment and rerun.')
+          print('Public key verified.')
+          if pages:
+              data = dict(host=host,key=key,keyLocation=base+keyfile,urlList=list(pages))
+              req = Request('https://api.indexnow.org/indexnow',data=json.dumps(data).encode(),headers={'Content-Type':'application/json; charset=utf-8'})
+              with urlopen(req,timeout=30) as r:
+                  print('IndexNow HTTP',r.status,list(pages))
+                  if r.status not in (200,202):
+                      raise SystemExit('Unexpected response')
+          PY
