@@ -52,7 +52,7 @@ jobs:
               return re.sub(r'<!-- Cloudflare Pages Analytics -->.*?<!-- Cloudflare Pages Analytics -->','',s,flags=re.S).strip()
           def ready(url, path):
               try:
-                  req = Request(url,headers={'Cache-Control':'no-cache'})
+                  req = Request(url,headers={'User-Agent':'FeeLedger-Deploy/1.0 (+https://feeledger.pages.dev/)','Cache-Control':'no-cache'})
                   with urlopen(req,timeout=12) as response:
                       body = response.read().decode('utf-8')
                       if not path.exists():
