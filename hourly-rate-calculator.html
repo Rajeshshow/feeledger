@@ -14,7 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23103e32'/%3E%3Cpath d='M9 27v-8l4-1v9zm7 0V14l4-1v14zm7 0V9l4-1v19z' fill='%23bde5bd'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("fl-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
   <link rel="stylesheet" href="/styles.css">
-  <script defer src="/script.js"></script>
+  <script defer src="/script.js?v=hourly2"></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -123,11 +123,7 @@
       <button type="button" data-hr-quick="2">$90,000</button>
       <button type="button" data-hr-quick="3">$120,000</button>
     </div>
-    <div id="hr-fx-box" class="inline-fx-box" hidden>
-      <label for="hr-fx-rate">Exchange rate (1 USD =)</label>
-      <div class="field"><input id="hr-fx-rate" type="number" min="0.000001" step="any" inputmode="decimal"><span id="hr-fx-unit">INR</span></div>
-      <small id="hr-fx-status" class="fx-status">Loading live rate…</small>
-    </div>
+    <p class="fx-status">Changing currency keeps your numbers unchanged. To convert amounts, use the <a href="/currency-converter">currency converter</a>.</p>
     <label for="hr-expenses" style="margin-top:14px;">Monthly business expenses (software, internet, gear)</label>
     <div class="field"><span data-cur-symbol>$</span><input id="hr-expenses" type="number" value="300" min="0" step="10" inputmode="decimal"></div>
     <div class="two-col">
@@ -208,6 +204,7 @@
     </div>
     <div class="footer-col">
       <h3>Site Info</h3>
+      <a href="/guides">Guides</a>
       <a href="/about">About</a>
       <a href="/contact">Contact</a>
       <a href="/privacy-policy">Privacy policy</a>

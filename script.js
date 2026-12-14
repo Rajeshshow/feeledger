@@ -871,11 +871,6 @@
   // ===========================================================================
   if (pageType === "hourly-calc") {
     let hrSummary = "";
-    const hrFxRates = { ...fxRates };
-    const hrSources = makeInitialSources();
-    const hrDates = makeInitialDates();
-    const hrManual = new Set();
-    let activeCur = currencySelect.value;
 
     function updateQuickHrButtons(cur, income, hasValue) {
       const presets = cur === "INR" ? [600000, 1200000, 1800000, 3000000] : [30000, 60000, 90000, 120000];
@@ -896,36 +891,10 @@
       byId("hr-copy").disabled = true;
     }
 
-    function renderHourly(switched = false) {
+    function renderHourly() {
       const cur = currencySelect.value;
-      const box = byId("hr-fx-box");
-      const rateIn = byId("hr-fx-rate");
-      const status = byId("hr-fx-status");
-
-      if (switched) {
-        activeCur = cur;
-        if (cur !== "USD" && !hrManual.has(cur) && globalFxSources[cur] === "live") {
-          hrFxRates[cur] = fxRates[cur];
-          hrSources[cur] = "live";
-          hrDates[cur] = globalFxDates[cur];
-        }
-        if (cur !== "USD") rateIn.value = String(hrFxRates[cur]);
-      }
-
-      box.hidden = cur === "USD";
-      set("hr-fx-unit", cur);
       set("hr-cur-tag", cur);
       all("[data-cur-symbol]").forEach(el => { el.textContent = currencies[cur]; });
-
-      if (cur !== "USD") {
-        const val = Number(rateIn.value);
-        if (!rateIn.value.trim() || !Number.isFinite(val) || val <= 0) {
-          clearHrOutputs("Enter an exchange rate greater than zero.");
-          return;
-        }
-        hrFxRates[cur] = val;
-        status.textContent = rateStatusLabel(hrSources[cur], hrDates[cur]);
-      }
 
       const rawIncStr = byId("hr-income").value.trim();
       const income = rawIncStr === "" ? NaN : Number(rawIncStr);
@@ -971,7 +940,6 @@
 
       hrSummary = [
         `FeeLedger | Hourly Rate Plan (${cur})`,
-        ...(cur !== "USD" ? [`Exchange rate: 1 USD = ${hrFxRates[cur]} ${cur} (${hrSources[cur]})`] : []),
         `Recommended hourly rate: ${formatMoneyFloat(hourly, cur)}/hr`,
         `8-hour day rate: ${formatMoneyFloat(dayRate, cur)}`,
         `Annual billable hours: ${annualHrs}`,
@@ -980,48 +948,23 @@
       ].join("\n");
     }
 
-    currencySelect.addEventListener("change", () => renderHourly(true));
-    byId("hr-income").addEventListener("input", () => renderHourly(false));
-    byId("hr-expenses").addEventListener("input", () => renderHourly(false));
-    byId("hr-fx-rate").addEventListener("input", () => {
-      const val = Number(byId("hr-fx-rate").value);
-      hrManual.add(activeCur);
-      hrSources[activeCur] = "custom";
-      hrDates[activeCur] = "";
-      if (val > 0 && Number.isFinite(val)) {
-        hrFxRates[activeCur] = val;
-      }
-      renderHourly(false);
-    });
+    currencySelect.addEventListener("change", renderHourly);
+    byId("hr-income").addEventListener("input", renderHourly);
+    byId("hr-expenses").addEventListener("input", renderHourly);
     document.addEventListener("click", e => {
       const btn = e.target.closest("[data-hr-quick]");
       if (!btn) return;
       const v = Number(btn.dataset.hrQuickVal);
       if (!Number.isFinite(v)) return;
       byId("hr-income").value = String(v);
-      renderHourly(false);
+      renderHourly();
     });
     ["hr-hours", "hr-weeks-off", "hr-tax", "hr-fee"].forEach(id => {
-      byId(id).addEventListener("input", () => renderHourly(false));
+      byId(id).addEventListener("input", renderHourly);
     });
     byId("hr-copy").addEventListener("click", () => copyTextToClipboard(hrSummary));
 
-    liveListeners.push(() => {
-      for (const code of Object.keys(currencies)) {
-        if (code === "USD" || hrManual.has(code)) continue;
-        if (globalFxSources[code] !== "live") continue;
-        hrFxRates[code] = fxRates[code];
-        hrSources[code] = "live";
-        hrDates[code] = globalFxDates[code];
-        if (code === activeCur) {
-          byId("hr-fx-rate").value = String(hrFxRates[activeCur]);
-        }
-      }
-      renderHourly(false);
-    });
-
-    renderHourly(activeCur !== "USD");
-    loadLiveRates();
+    renderHourly();
   }
 
   // ===========================================================================
