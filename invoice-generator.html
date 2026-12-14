@@ -47,7 +47,7 @@
           "name": "Are my client details or invoice numbers saved on a server?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Everything stays strictly inside your browser tab. Closing or refreshing the page clears your inputs."
+            "text": "No. Nothing is ever sent to a server. Your business details, currency, tax rate, and notes are auto-saved locally in your browser\u2019s localStorage so you don\u2019t have to retype them next month, and you can clear them anytime with the Reset button."
           }
         },
         {
@@ -63,7 +63,7 @@
           "name": "Can I switch invoice currency between USD and INR?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Changing the invoice currency selector converts your line-item rates automatically using live exchange rates without rounding drift, and you can edit any item rate directly."
+            "text": "Yes. Switching the invoice currency updates the currency symbol across your invoice while keeping your typed item rates intact, so you can bill directly in USD, INR, EUR, GBP, CAD, or AUD."
           }
         }
       ]
@@ -86,7 +86,6 @@
       <a href="/invoice-generator" aria-current="page">Invoice</a>
     </nav>
     <div class="header-actions">
-      
       <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><span id="theme-icon" aria-hidden="true">☾</span></button>
     </div>
   </div>
@@ -97,13 +96,20 @@
   <div>
     <div class="eyebrow"><span class="mini-line"></span> CLIENT BILLING</div>
     <h1>Free freelancer<br><em>invoice generator.</em></h1>
-    <p>Build a crisp, print-ready client invoice in seconds and save it as a PDF—100% private inside your browser.</p>
+    <p>Build a crisp, print-ready client invoice in seconds and save it as a PDF—auto-saved locally inside your browser.</p>
   </div>
 </section>
 <div class="invoice-workspace">
   <section class="card config no-print" aria-labelledby="inv-form-title">
-    <h2 id="inv-form-title"><span class="section-icon" aria-hidden="true">☷</span> Invoice details</h2>
-    <div class="two-col" style="margin-top:16px;">
+    <div class="inv-form-head">
+      <h2 id="inv-form-title"><span class="section-icon" aria-hidden="true">☷</span> Invoice details</h2>
+      <div class="inv-form-head-actions">
+        <a href="#inv-preview" class="mobile-jump-btn">Preview &amp; PDF ↓</a>
+        <button type="button" id="inv-reset" class="inv-reset-btn" title="Reset saved invoice details to sample">Reset</button>
+      </div>
+    </div>
+    <small class="inv-saved-note">Auto-saved locally in your browser · Never sent to any server.</small>
+    <div class="two-col" style="margin-top:14px;">
       <div><label for="inv-num">Invoice #</label><input id="inv-num" type="text" value="INV-2026-001"></div>
       <div><label for="inv-cur">Currency</label><select id="inv-cur"><option value="USD">USD ($)</option><option value="INR">INR (₹)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="CAD">CAD (C$)</option><option value="AUD">AUD (A$)</option></select></div>
     </div>
@@ -126,7 +132,7 @@
     <textarea id="inv-notes" rows="2">Thank you for your business. Please remit payment within 14 days via Bank Transfer, Wise, or PayPal.</textarea>
   </section>
 
-  <section class="card inv-preview-wrap" aria-label="Invoice preview">
+  <section class="card inv-preview-wrap" id="inv-preview" aria-label="Invoice preview">
     <div class="inv-sheet" id="inv-sheet">
       <div class="inv-sheet-top">
         <div>
@@ -142,10 +148,12 @@
         <div><small>FROM</small><pre id="pv-from"></pre></div>
         <div><small>BILL TO</small><pre id="pv-to"></pre></div>
       </div>
-      <table class="inv-table">
-        <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
-        <tbody id="pv-rows"></tbody>
-      </table>
+      <div class="inv-table-wrap">
+        <table class="inv-table">
+          <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+          <tbody id="pv-rows"></tbody>
+        </table>
+      </div>
       <div class="inv-totals">
         <div><span>Subtotal</span><b id="pv-subtotal">$0.00</b></div>
         <div id="pv-tax-row"><span>Tax (<span id="pv-tax-pct">0</span>%)</span><b id="pv-tax">$0.00</b></div>
@@ -162,6 +170,7 @@
     </div>
   </section>
 </div>
+<span id="toast" role="status" hidden>Copied!</span>
 <div class="ad-slot no-print"><!-- AdSense Slot: Below Results --></div>
 <article class="guide no-print">
   <section>
@@ -176,9 +185,9 @@
   </section>
   <section id="faq"><h2>Frequently asked questions</h2>
 <details><summary>Is this freelance invoice generator really free with no watermark?</summary><p>Yes. You can create unlimited invoices and save them as clean PDFs using your browser’s Print / Save as PDF option—with zero watermarks, no sign-up, and no data sent to any server.</p></details>
-<details><summary>Are my client details or invoice numbers saved on a server?</summary><p>No. Everything stays strictly inside your browser tab. Closing or refreshing the page clears your inputs.</p></details>
+<details><summary>Are my client details or invoice numbers saved on a server?</summary><p>No. Nothing is ever sent to a server. Your business details, currency, tax rate, and notes are auto-saved locally in your browser’s localStorage so you don’t have to retype them next month, and you can clear them anytime with the Reset button.</p></details>
 <details><summary>How do I save the invoice as a PDF?</summary><p>Click the 'Download / Print PDF' button at the bottom of the preview, choose 'Save as PDF' as the destination in your browser’s print dialog, and save the file to your device.</p></details>
-<details><summary>Can I switch invoice currency between USD and INR?</summary><p>Yes. Changing the invoice currency selector converts your line-item rates automatically using live exchange rates without rounding drift, and you can edit any item rate directly.</p></details>
+<details><summary>Can I switch invoice currency between USD and INR?</summary><p>Yes. Switching the invoice currency updates the currency symbol across your invoice while keeping your typed item rates intact, so you can bill directly in USD, INR, EUR, GBP, CAD, or AUD.</p></details>
 </section>
 </article>
 </main>
