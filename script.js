@@ -389,7 +389,7 @@
         fxInput.value = fxRateStrings[cur];
         if (payoutSelect && !payoutManuallyChosen) {
           if (explicitPagePayout && Object.hasOwn(currencies, explicitPagePayout)) {
-            payoutSelect.value = cur === explicitPagePayout ? "USD" : explicitPagePayout;
+            payoutSelect.value = explicitPagePayout;
           } else {
             payoutSelect.value = localePayout;
           }
@@ -590,7 +590,7 @@
               currency: cur,
               desc: `${names[platform]} Project Quote`
             });
-            invoiceBtn.href = "/invoice-generator?" + params.toString();
+            invoiceBtn.href = "/invoice-generator#quote=" + params.toString();
             set("create-invoice-label", `Create invoice for ${money(gross)}`);
             invoiceBtn.hidden = false;
           } else {
@@ -1229,8 +1229,9 @@
     const itemsWrap = byId("inv-items");
     const invCurSel = byId("inv-cur");
     const today = new Date();
-    const due = new Date(today.getTime() + 14 * 86400000);
-    const iso = d => d.toISOString().slice(0, 10);
+    const due = new Date(today);
+    due.setDate(today.getDate() + 14);
+    const iso = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
     byId("inv-date").value = iso(today);
     byId("inv-due").value = iso(due);
 
@@ -1250,65 +1251,102 @@
 
     let lineItems = defaultItems();
 
-    function saveInvoiceState() {
-      try {
-        const data = {
-          num: byId("inv-num").value,
-          cur: invCurSel.value,
-          from: byId("inv-from").value,
-          to: byId("inv-to").value,
-          tax: byId("inv-tax").value,
-          discount: byId("inv-discount").value,
-          notes: byId("inv-notes").value,
-          items: lineItems.map(({ desc, qty, rate }) => ({ desc, qty, rate }))
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch {}
-    }
-
-    function restoreInvoiceState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (!saved || typeof saved !== "object") return;
-        if (typeof saved.num === "string") byId("inv-num").value = saved.num;
-        if (saved.cur && Object.hasOwn(currencies, saved.cur)) invCurSel.value = saved.cur;
-        if (typeof saved.from === "string") byId("inv-from").value = saved.from;
-        if (typeof saved.to === "string") byId("inv-to").value = saved.to;
-        if (typeof saved.tax === "string") byId("inv-tax").value = saved.tax;
-        if (typeof saved.discount === "string") byId("inv-discount").value = saved.discount;
-        if (typeof saved.notes === "string") byId("inv-notes").value = saved.notes;
-        if (Array.isArray(saved.items) && saved.items.length) {
-          lineItems = saved.items.map(it => ({
-            desc: typeof it.desc === "string" ? it.desc : "",
-            qty: Number.isFinite(Number(it.qty)) ? Number(it.qty) : 1,
-            rate: Number.isFinite(Number(it.rate)) ? Number(it.rate) : 0
-          }));
-        }
-      } catch {}
-    }
-
-    // 1. Restore saved business details & invoice fields first.
-    restoreInvoiceState();
-
-    // 2. Apply calculator handoff params (?amount=...&currency=...&desc=...) on top.
-    const handoffParams = new URLSearchParams(location.search);
-    const handoffAmount = Number(handoffParams.get("amount"));
-    const handoffCur = handoffParams.get("currency");
-    const handoffDesc = (handoffParams.get("desc") || "").trim();
-    let prefilledFromCalc = false;
-    if (handoffParams.has("amount") && Number.isFinite(handoffAmount) && handoffAmount > 0) {
-      if (handoffCur && Object.hasOwn(currencies, handoffCur)) {
-        invCurSel.value = handoffCur;
+    // Preferences and a single, explicitly saved draft are separate.
+    // A new quote must never pick up the previous customer or invoice number.
+    const PREFS = "fl-invoice-settings-v2";
+    const remember = byId("inv-remember");
+    const status = msg => set("inv-status", msg);
+    const prefFields = ["from", "cur", "tax", "notes"];
+    const draftFields = [...prefFields, "num", "to", "discount", "date", "due"];
+    const collect = keys => Object.fromEntries(keys.map(k => [k, byId("inv-" + k).value]));
+    function apply(data, keys) {
+      for (const k of keys) {
+        if (typeof data[k] !== "string") continue;
+        if (k === "cur" && !Object.hasOwn(currencies, data[k])) continue;
+        byId("inv-" + k).value = data[k];
       }
-      lineItems = [{
-        desc: handoffDesc || "Freelance Project",
-        qty: 1,
-        rate: Math.round(handoffAmount * 100) / 100
-      }];
-      byId("inv-discount").value = "0";
-      prefilledFromCalc = true;
+    }
+    function savePreferences() {
+      if (!remember?.checked) return;
+      try {
+        localStorage.setItem(PREFS, JSON.stringify(collect(prefFields)));
+        status("Business details saved on this device.");
+      } catch {
+        remember.checked = false;
+        status("Could not save settings. Check browser storage.");
+      }
+    }
+    const loadBtn = byId("inv-load");
+    try {
+      const prefs = JSON.parse(localStorage.getItem(PREFS));
+      if (prefs && remember) {
+        apply(prefs, prefFields);
+        remember.checked = true;
+      }
+      if (loadBtn) loadBtn.disabled = !localStorage.getItem(STORAGE_KEY);
+    } catch { status("Saved settings unavailable. You can still create a PDF."); }
+    remember?.addEventListener("change", () => {
+      if (remember.checked) return savePreferences();
+      try {
+        localStorage.removeItem(PREFS);
+        status("Saved settings cleared. Any saved draft stays separate.");
+      } catch { status("Unable to clear settings. Check browser storage."); }
+    });
+    byId("inv-save")?.addEventListener("click", () => {
+      try {
+        if (localStorage.getItem(STORAGE_KEY) && !confirm("Replace your saved draft with this invoice?")) return;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({...collect(draftFields), items:lineItems}));
+        loadBtn.disabled = false;
+        status("Draft saved on this device. Save again after edits.");
+      } catch { status("Could not save this draft. Save a PDF instead."); }
+    });
+    loadBtn?.addEventListener("click", () => {
+      try {
+        const draft = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!draft?.items?.length || !Array.isArray(draft.items)) return status("No usable draft found.");
+        const restored = draft.items.map(it => ({
+          desc: String(it.desc ?? ""), qty: Number(it.qty), rate: Number(it.rate)
+        }));
+        if (restored.some(it => !Number.isFinite(it.qty) || !Number.isFinite(it.rate))) return status("Invalid draft values.");
+        if (!confirm("Replace the current form with the saved draft? Unsaved edits will be lost.")) return;
+        apply(draft, draftFields);
+        lineItems = restored;
+        renderItemInputs();
+        renderInvoice();
+        status("Draft opened. Check the client, invoice number and dates before printing.");
+      } catch { status("Could not open saved draft."); }
+    });
+    byId("inv-clear")?.addEventListener("click", () => {
+      if (!confirm("Delete saved business settings and the saved draft from this browser? The open form will stay unchanged.")) return;
+      try {
+        localStorage.removeItem(PREFS);
+        localStorage.removeItem(STORAGE_KEY);
+        remember.checked = false;
+        loadBtn.disabled = true;
+        status("Saved data cleared. Reset the form to remove visible details.");
+      } catch { status("Could not clear all data. Check browser storage."); }
+    });
+
+    // A fragment keeps the quote out of the HTTP request. Accept older links too.
+    const quoteHash = location.hash.startsWith("#quote=");
+    const handoff = new URLSearchParams(quoteHash ? location.hash.slice(7) : location.search);
+    const amount = handoff.get("amount");
+    const code = handoff.get("currency");
+    let prefilledFromCalc = false;
+    if (quoteHash || handoff.has("amount")) {
+      try { history.replaceState(null, "", location.pathname); } catch {}
+      if (/^\d{1,12}(?:\.\d{1,2})?$/.test(amount || "") && Number(amount) > 0 && Object.hasOwn(currencies,code)) {
+        invCurSel.value = code;
+        lineItems = [{desc: handoff.get("desc")?.trim() || "Freelance Project", qty: 1, rate: Number(amount)}];
+        byId("inv-to").value = "";
+        byId("inv-num").value = "";
+        byId("inv-discount").value = "0";
+        prefilledFromCalc = true;
+        status("Quote loaded as subtotal. Enter the client and invoice number, then check tax and total.");
+      } else {
+        status("Invalid quote. Enter the amount and currency manually.");
+        lineItems = [{desc:"", qty:1, rate:0}];
+      }
     }
 
     function renderItemInputs() {
@@ -1317,18 +1355,19 @@
         const row = document.createElement("div");
         row.className = "inv-item-row";
         row.innerHTML = `
-          <input type="text" value="${item.desc.replaceAll('"', "&quot;")}" data-idx="${idx}" data-field="desc" placeholder="Service description" aria-label="Description">
+          <input type="text" value="" data-idx="${idx}" data-field="desc" placeholder="Service description" aria-label="Description">
           <input type="number" value="${item.qty}" min="0" step="1" data-idx="${idx}" data-field="qty" aria-label="Quantity">
           <input type="number" value="${item.rate}" min="0" step=".01" data-idx="${idx}" data-field="rate" aria-label="Rate">
           <button type="button" class="inv-rm" data-rm="${idx}" aria-label="Remove item">×</button>
         `;
+        row.querySelector("input").value = item.desc;
         itemsWrap.append(row);
       });
     }
 
     function renderInvoice() {
       const cur = invCurSel.value;
-      set("pv-num", byId("inv-num").value || "INV-001");
+      set("pv-num", byId("inv-num").value || "—");
       set("pv-date", byId("inv-date").value || "—");
       set("pv-due", byId("inv-due").value || "—");
       set("pv-from", byId("inv-from").value);
@@ -1365,8 +1404,7 @@
     }
 
     invCurSel.addEventListener("change", () => {
-      // Keep typed item rates as-is; only switch currency symbol & save.
-      saveInvoiceState();
+      savePreferences();
       renderInvoice();
     });
 
@@ -1379,7 +1417,6 @@
       } else {
         lineItems[idx][field] = Number(e.target.value) || 0;
       }
-      saveInvoiceState();
       renderInvoice();
     });
 
@@ -1387,14 +1424,12 @@
       const btn = e.target.closest("[data-rm]");
       if (!btn || lineItems.length <= 1) return;
       lineItems.splice(Number(btn.dataset.rm), 1);
-      saveInvoiceState();
       renderItemInputs();
       renderInvoice();
     });
 
     byId("inv-add-item").addEventListener("click", () => {
       lineItems.push({ desc: "Additional Deliverable", qty: 1, rate: 100 });
-      saveInvoiceState();
       renderItemInputs();
       renderInvoice();
     });
@@ -1402,7 +1437,8 @@
     const resetBtn = byId("inv-reset");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        if (!confirm("Reset the open form to sample values? Unsaved edits will be lost. Saved data stays on this device.")) return;
+        status("Form reset. Saved data unchanged.");
         byId("inv-num").value = defaultFields.num;
         invCurSel.value = defaultFields.cur;
         byId("inv-from").value = defaultFields.from;
@@ -1419,12 +1455,18 @@
       });
     }
 
-    byId("inv-print").addEventListener("click", () => window.print());
-    document.addEventListener("input", e => {
-      if (!e.target.closest("#inv-items")) {
-        saveInvoiceState();
-        renderInvoice();
+    byId("inv-print").addEventListener("click", () => {
+      if (!byId("inv-num").value.trim() || !byId("inv-to").value.trim()) {
+        status("Enter the invoice number and client before printing.");
+        byId(!byId("inv-num").value.trim() ? "inv-num" : "inv-to").focus();
+        return;
       }
+      window.print();
+    });
+    document.addEventListener("input", e => {
+      if (e.target.closest("#inv-items") || e.target === remember) return;
+      if (["inv-tax","inv-from","inv-notes"].includes(e.target.id)) savePreferences();
+      renderInvoice();
     });
 
     renderItemInputs();
