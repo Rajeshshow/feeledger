@@ -450,3 +450,50 @@ select option {
 }
 .skip-link:focus { transform: none; outline: 3px solid #ddb365; }
 #main-content { scroll-margin-top: 90px; }
+
+/* Guides */
+.g-home {padding:clamp(30px,5vw,65px) 0}
+.g-home>p,.g-box p {color:var(--muted);line-height:1.65}
+.g-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
+.g-box,.g-example {border:1px solid var(--line);border-radius:16px;padding:clamp(20px,2.2vw,30px);background:var(--surface);text-decoration:none;display:flex;flex-direction:column}
+.g-box:hover {border-color:var(--green);background:var(--green-soft)}
+.g-grid h2 {font-size:23px;line-height:1.2;letter-spacing:-.65px;margin:18px 0 0;color:var(--ink)}
+.g-box strong,.g-example a {margin-top:auto;padding-top:12px;font-size:15px}
+.g-example,.g-button {background:#103e32;color:white}
+.g-example h2 {color:white;margin-bottom:12px}
+.g-example .eyebrow,.g-example a {color:#bde5bd}
+.g-example div {padding:9px 0;border-bottom:1px solid #ffffff36;display:flex;justify-content:space-between}
+.g-read {line-height:1.7}
+.g-read .eyebrow {margin:28px 0 12px}
+.g-read h1 {letter-spacing:-.045em;line-height:1.1}
+.g-note,.g-table th {background:var(--green-soft);color:var(--ink)}
+.g-note {border-left:4px solid var(--green);padding:14px 18px;font-weight:600}
+.g-table {font-variant-numeric:tabular-nums}
+.g-table :is(th,td):not(:first-child) {text-align:right}
+.g-button {display:inline-block;border-radius:9px;text-decoration:none;padding:12px 18px;font-weight:650}
+.g-button:hover {background:#14664d}
+.g-next,.g-related {margin:26px auto;padding:22px 0;border-top:1px solid var(--line)}
+.g-next,.g-source {font-size:14px}
+.g-related {max-width:880px}
+.g-related h2 {font-size:20px;margin:0}
+.g-related li {margin-bottom:8px}
+@media(max-width:930px){
+ .g-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .top {height:auto;flex-wrap:wrap;padding:10px 0;gap:10px}
+ .header-actions {margin-left:auto}
+ nav {order:3;width:100%;justify-content:space-between;gap:3px;margin:0;padding-top:6px;border-top:1px solid var(--line)}
+ .nav-drop-menu {right:auto;left:0;width:min(245px,70vw)}
+ #main-content {scroll-margin-top:120px}
+}
+@media(max-width:620px){
+ .g-grid {grid-template-columns:1fr}
+ .g-table :is(th,td) {padding:9px 4px;font-size:13px}
+ .g-home h1 {letter-spacing:-1.5px}
+}
+@media(max-width:405px){
+ nav>a,.nav-drop-btn {font-size:12px;padding-inline:0}
+ .top {gap:5px}
+ .brand {font-size:21px;gap:5px}
+ .header-actions {gap:4px}
+ .nav-drop-menu {left:-30px}
+}
