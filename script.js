@@ -58,6 +58,32 @@
     return (cents < 0n ? "−" : "") + (currencies[currency] || "$") + major + "." + String(absolute % 100n).padStart(2, "0");
   }
 
+  function detectLocaleCurrency(fallbackCur = "USD") {
+    const pageDefault = document.body.dataset.defaultPayout;
+    if (pageDefault && Object.hasOwn(currencies, pageDefault)) return pageDefault;
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (/^Asia\/(Kolkata|Calcutta)$/i.test(tz)) return "INR";
+      if (/^Europe\/London$/i.test(tz)) return "GBP";
+      if (/^Australia\//i.test(tz)) return "AUD";
+      if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)/i.test(tz)) return "CAD";
+      if (/^Europe\/(Berlin|Paris|Madrid|Rome|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Helsinki|Athens|Luxembourg|Tallinn|Riga|Vilnius|Ljubljana|Bratislava|Nicosia|Malta|Zagreb)/i.test(tz)) return "EUR";
+      const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).filter(Boolean);
+      const euroRegions = new Set(["AT", "BE", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK"]);
+      for (const lang of langs) {
+        const parts = lang.replace("_", "-").split("-");
+        const region = (parts[parts.length - 1] || "").toUpperCase();
+        if (region === "IN") return "INR";
+        if (region === "GB" || region === "UK") return "GBP";
+        if (region === "CA") return "CAD";
+        if (region === "AU") return "AUD";
+        if (region === "US") return "USD";
+        if (euroRegions.has(region)) return "EUR";
+      }
+    } catch {}
+    return fallbackCur;
+  }
+
   // ---------------------------------------------------------------------------
   // 2. Theme Toggle (Light / Dark)
   // ---------------------------------------------------------------------------
@@ -228,11 +254,6 @@
     return String(Number(rate.toFixed(decimals)));
   }
 
-  function roundInputNumber(val) {
-    const rounded = Math.round(val * 100) / 100;
-    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
-  }
-
   function makeInitialSources() {
     return { USD: "live", EUR: "fallback", GBP: "fallback", CAD: "fallback", AUD: "fallback", INR: "fallback" };
   }
@@ -285,37 +306,37 @@
     const fxInput = byId("fx-rate");
     const payoutSelect = byId("payout-currency");
     const manuallyEdited = new Set();
+    const explicitPagePayout = document.body.dataset.defaultPayout || "";
+    const localePayout = detectLocaleCurrency(currencySelect ? currencySelect.value : "USD");
     let payoutManuallyChosen = false;
     let currentCurrency = "";
     let exchange = RATE_UNIT;
-    let userTypedInNonUsd = false;
-    const amounts = new Map();
+    let activeWithdrawPresetUsdCents = null;
     const editableAmounts = ["amount", "up-withdraw", "custom-fixed"];
+
+    // Inject "Create invoice for $X" handoff button right below Copy button.
+    const copyBtn = byId("copy");
+    let invoiceBtn = byId("create-invoice-btn");
+    if (copyBtn && !invoiceBtn) {
+      invoiceBtn = document.createElement("a");
+      invoiceBtn.id = "create-invoice-btn";
+      invoiceBtn.className = "invoice-handoff-btn";
+      invoiceBtn.href = "/invoice-generator";
+      invoiceBtn.innerHTML = '<span aria-hidden="true">↗</span> <span id="create-invoice-label">Create invoice</span>';
+      copyBtn.after(invoiceBtn);
+    }
 
     function inputValue(id, precision, label, optional = false) {
       const field = byId(id);
       return parseScaledDecimal(field.value, precision, label, optional, Boolean(field.validity?.badInput));
     }
 
-    function remember(id) {
-      try {
-        const cents = inputValue(id, 2, "amount");
-        amounts.set(id, { cents, rate: exchange });
-      } catch {
-        amounts.delete(id);
-      }
-    }
-    editableAmounts.forEach(remember);
-
     function convertUsd(cents) {
       return nearest(cents * exchange, RATE_UNIT);
     }
 
-    function project(id) {
-      const entry = amounts.get(id);
-      if (!entry) return;
-      const local = nearest(entry.cents * exchange, entry.rate);
-      byId(id).value = (local / 100n) + "." + String(local % 100n).padStart(2, "0");
+    function formatCentsPlain(cents) {
+      return (cents / 100n) + "." + String(cents % 100n).padStart(2, "0");
     }
 
     function money(cents, curOverride) {
@@ -360,7 +381,6 @@
       const switched = currentCurrency !== cur;
       if (switched) {
         currentCurrency = cur;
-        userTypedInNonUsd = false;
         if (cur !== "USD" && !manuallyEdited.has(cur) && globalFxSources[cur] === "live") {
           fxRateStrings[cur] = String(fxRates[cur]);
           rateSources[cur] = "live";
@@ -368,7 +388,11 @@
         }
         fxInput.value = fxRateStrings[cur];
         if (payoutSelect && !payoutManuallyChosen) {
-          payoutSelect.value = cur === "INR" ? "USD" : "INR";
+          if (explicitPagePayout && Object.hasOwn(currencies, explicitPagePayout)) {
+            payoutSelect.value = cur === explicitPagePayout ? "USD" : explicitPagePayout;
+          } else {
+            payoutSelect.value = localePayout;
+          }
         }
       }
       byId("fx-box").hidden = cur === "USD";
@@ -380,16 +404,23 @@
       editableAmounts.forEach(id => { byId(id).disabled = false; });
       if (exchange !== next) {
         exchange = next;
-        editableAmounts.forEach(project);
+        // Keep typed user amounts intact; only convert active USD withdrawal preset.
+        if (activeWithdrawPresetUsdCents !== null) {
+          byId("up-withdraw").value = formatCentsPlain(convertUsd(activeWithdrawPresetUsdCents));
+        }
       }
       for (const el of all("[data-usd-cents]")) {
         const fee = BigInt(el.dataset.usdCents);
         el.textContent = el.dataset.feeLabel + " " + money(convertUsd(fee));
       }
       set("comp-fixed", money(convertUsd(49n)));
+      let currentWithdrawCents = null;
+      try { currentWithdrawCents = inputValue("up-withdraw", 2, "withdrawal fee", true); } catch {}
       for (const button of all("[data-preset]")) {
-        const entry = amounts.get("up-withdraw");
-        const active = Boolean(entry && entry.cents * RATE_UNIT === BigInt(button.dataset.usdCents) * entry.rate);
+        const presetUsd = BigInt(button.dataset.usdCents);
+        const active = activeWithdrawPresetUsdCents !== null
+          ? activeWithdrawPresetUsdCents === presetUsd
+          : (currentWithdrawCents !== null && currentWithdrawCents === convertUsd(presetUsd));
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
       }
@@ -552,6 +583,21 @@
         set("net", money(net));
         updateLocalPayout(net, cur);
 
+        if (invoiceBtn) {
+          if (gross > 0n) {
+            const params = new URLSearchParams({
+              amount: formatCentsPlain(gross),
+              currency: cur,
+              desc: `${names[platform]} Project Quote`
+            });
+            invoiceBtn.href = "/invoice-generator?" + params.toString();
+            set("create-invoice-label", `Create invoice for ${money(gross)}`);
+            invoiceBtn.hidden = false;
+          } else {
+            invoiceBtn.hidden = true;
+          }
+        }
+
         const feeBps = gross ? nearest(fees * 10000n, gross) : 0n;
         const keepBps = 10000n - feeBps;
         const share = bps => {
@@ -591,6 +637,7 @@
         }
         summary = "";
         byId("copy").disabled = true;
+        if (invoiceBtn) invoiceBtn.hidden = true;
         byId("error").hidden = false;
         set("error", err.message);
         for (const id of ["result-amount", "gross", "percent", "fixed", "withdrawal", "total-fees", "net", "keep-share", "fee-share", "local-payout-amount"]) set(id, "—");
@@ -611,13 +658,11 @@
       if (btn.dataset.mode) mode = btn.dataset.mode;
       if (btn.dataset.platform) platform = btn.dataset.platform;
       if (btn.hasAttribute("data-preset") && !byId("up-withdraw").disabled) {
-        amounts.set("up-withdraw", { cents: BigInt(btn.dataset.usdCents), rate: RATE_UNIT });
-        project("up-withdraw");
+        activeWithdrawPresetUsdCents = BigInt(btn.dataset.usdCents);
+        byId("up-withdraw").value = formatCentsPlain(convertUsd(activeWithdrawPresetUsdCents));
       }
       if (btn.hasAttribute("data-quick") && !byId("amount").disabled) {
         byId("amount").value = btn.dataset.quickVal || "500";
-        if (currencySelect.value !== "USD") userTypedInNonUsd = true;
-        remember("amount");
       }
       render();
     });
@@ -628,9 +673,8 @@
         rateSources[currencySelect.value] = "custom";
         rateDates[currencySelect.value] = "";
       }
-      if (editableAmounts.includes(event.target.id)) {
-        if (currencySelect.value !== "USD") userTypedInNonUsd = true;
-        remember(event.target.id);
+      if (event.target.id === "up-withdraw") {
+        activeWithdrawPresetUsdCents = null;
       }
       render();
     });
@@ -641,7 +685,6 @@
         if (code === "USD" || manuallyEdited.has(code)) continue;
         // Only update currencies that were ACTUALLY returned live by the API
         if (globalFxSources[code] !== "live") continue;
-        if (code === currentCurrency && userTypedInNonUsd) continue;
         fxRateStrings[code] = String(fxRates[code]);
         rateSources[code] = "live";
         rateDates[code] = globalFxDates[code];
@@ -665,15 +708,6 @@
     const pcDates = makeInitialDates();
     const pcManual = new Set();
     let activeCur = currencySelect.value;
-    let baseCents = 100000n;
-    let baseRate = RATE_UNIT;
-    let userEditedInLocal = false;
-
-    try {
-      baseCents = parseScaledDecimal(byId("pc-amount").value, 2, "project budget");
-    } catch {
-      baseCents = 100000n;
-    }
 
     function clearCompareOutputs(msg) {
       const errEl = byId("pc-error");
@@ -687,11 +721,6 @@
       }
     }
 
-    function projectPcAmount(targetRateBigInt) {
-      const localCents = nearest(baseCents * targetRateBigInt, baseRate);
-      byId("pc-amount").value = (localCents / 100n) + "." + String(localCents % 100n).padStart(2, "0");
-    }
-
     function renderCompare(switched = false) {
       const cur = currencySelect.value;
       const box = byId("pc-fx-box");
@@ -701,17 +730,12 @@
 
       if (switched) {
         activeCur = cur;
-        userEditedInLocal = false;
         if (cur !== "USD" && !pcManual.has(cur) && globalFxSources[cur] === "live") {
           pcFxStrings[cur] = String(fxRates[cur]);
           pcSources[cur] = "live";
           pcDates[cur] = globalFxDates[cur];
         }
         if (cur !== "USD") rateIn.value = pcFxStrings[cur];
-        try {
-          const targetRate = cur === "USD" ? RATE_UNIT : parseScaledDecimal(pcFxStrings[cur], 6, "exchange rate");
-          if (targetRate > 0n) projectPcAmount(targetRate);
-        } catch {}
       }
 
       box.hidden = cur === "USD";
@@ -785,34 +809,13 @@
       });
     }
 
-    function rememberPcAmount() {
-      try {
-        const cur = activeCur;
-        const r = cur === "USD" ? RATE_UNIT : parseScaledDecimal(pcFxStrings[cur], 6, "exchange rate");
-        if (r > 0n) {
-          baseCents = parseScaledDecimal(byId("pc-amount").value, 2, "project budget");
-          baseRate = r;
-        }
-      } catch {}
-    }
-
     currencySelect.addEventListener("change", () => renderCompare(true));
-    byId("pc-amount").addEventListener("input", () => {
-      rememberPcAmount();
-      if (activeCur !== "USD") userEditedInLocal = true;
-      renderCompare(false);
-    });
+    byId("pc-amount").addEventListener("input", () => renderCompare(false));
     byId("pc-fx-rate").addEventListener("input", () => {
       pcManual.add(activeCur);
       pcSources[activeCur] = "custom";
       pcDates[activeCur] = "";
-      try {
-        const nextRate = parseScaledDecimal(byId("pc-fx-rate").value, 6, "exchange rate");
-        if (nextRate > 0n) {
-          pcFxStrings[activeCur] = byId("pc-fx-rate").value.trim();
-          projectPcAmount(nextRate);
-        }
-      } catch {}
+      pcFxStrings[activeCur] = byId("pc-fx-rate").value.trim();
       renderCompare(false);
     });
     byId("pc-upwork-rate").addEventListener("input", () => renderCompare(false));
@@ -822,24 +825,17 @@
       const v = btn.dataset.pcQuickVal;
       if (!v) return;
       byId("pc-amount").value = v;
-      rememberPcAmount();
-      if (activeCur !== "USD") userEditedInLocal = true;
       renderCompare(false);
     });
     liveListeners.push(() => {
       for (const code of Object.keys(currencies)) {
         if (code === "USD" || pcManual.has(code)) continue;
         if (globalFxSources[code] !== "live") continue;
-        if (code === activeCur && userEditedInLocal) continue;
         pcFxStrings[code] = String(fxRates[code]);
         pcSources[code] = "live";
         pcDates[code] = globalFxDates[code];
         if (code === activeCur) {
           byId("pc-fx-rate").value = pcFxStrings[activeCur];
-          try {
-            const nextRate = parseScaledDecimal(pcFxStrings[activeCur], 6, "exchange rate");
-            if (nextRate > 0n) projectPcAmount(nextRate);
-          } catch {}
         }
       }
       renderCompare(false);
@@ -859,17 +855,6 @@
     const hrDates = makeInitialDates();
     const hrManual = new Set();
     let activeCur = currencySelect.value;
-    let baseUsdIncome = Number(byId("hr-income").value);
-    if (!Number.isFinite(baseUsdIncome)) baseUsdIncome = 60000;
-    let baseUsdExpenses = Number(byId("hr-expenses").value);
-    if (!Number.isFinite(baseUsdExpenses)) baseUsdExpenses = 300;
-    let userEditedInLocal = false;
-
-    function applyConvertedHrInputs(cur) {
-      const rate = cur === "USD" ? 1 : (hrFxRates[cur] || 1);
-      byId("hr-income").value = String(Math.round(baseUsdIncome * rate));
-      byId("hr-expenses").value = roundInputNumber(baseUsdExpenses * rate);
-    }
 
     function updateQuickHrButtons(cur, income, hasValue) {
       const presets = cur === "INR" ? [600000, 1200000, 1800000, 3000000] : [30000, 60000, 90000, 120000];
@@ -898,14 +883,12 @@
 
       if (switched) {
         activeCur = cur;
-        userEditedInLocal = false;
         if (cur !== "USD" && !hrManual.has(cur) && globalFxSources[cur] === "live") {
           hrFxRates[cur] = fxRates[cur];
           hrSources[cur] = "live";
           hrDates[cur] = globalFxDates[cur];
         }
         if (cur !== "USD") rateIn.value = String(hrFxRates[cur]);
-        applyConvertedHrInputs(cur);
       }
 
       box.hidden = cur === "USD";
@@ -977,24 +960,8 @@
     }
 
     currencySelect.addEventListener("change", () => renderHourly(true));
-    byId("hr-income").addEventListener("input", () => {
-      const rate = activeCur === "USD" ? 1 : (hrFxRates[activeCur] || 1);
-      const parsed = Number(byId("hr-income").value);
-      if (byId("hr-income").value.trim() !== "" && Number.isFinite(parsed) && parsed >= 0) {
-        baseUsdIncome = parsed / rate;
-      }
-      if (activeCur !== "USD") userEditedInLocal = true;
-      renderHourly(false);
-    });
-    byId("hr-expenses").addEventListener("input", () => {
-      const rate = activeCur === "USD" ? 1 : (hrFxRates[activeCur] || 1);
-      const parsed = Number(byId("hr-expenses").value);
-      if (byId("hr-expenses").value.trim() !== "" && Number.isFinite(parsed) && parsed >= 0) {
-        baseUsdExpenses = parsed / rate;
-      }
-      if (activeCur !== "USD") userEditedInLocal = true;
-      renderHourly(false);
-    });
+    byId("hr-income").addEventListener("input", () => renderHourly(false));
+    byId("hr-expenses").addEventListener("input", () => renderHourly(false));
     byId("hr-fx-rate").addEventListener("input", () => {
       const val = Number(byId("hr-fx-rate").value);
       hrManual.add(activeCur);
@@ -1002,7 +969,6 @@
       hrDates[activeCur] = "";
       if (val > 0 && Number.isFinite(val)) {
         hrFxRates[activeCur] = val;
-        applyConvertedHrInputs(activeCur);
       }
       renderHourly(false);
     });
@@ -1012,9 +978,6 @@
       const v = Number(btn.dataset.hrQuickVal);
       if (!Number.isFinite(v)) return;
       byId("hr-income").value = String(v);
-      const rate = activeCur === "USD" ? 1 : (hrFxRates[activeCur] || 1);
-      baseUsdIncome = v / rate;
-      if (activeCur !== "USD") userEditedInLocal = true;
       renderHourly(false);
     });
     ["hr-hours", "hr-weeks-off", "hr-tax", "hr-fee"].forEach(id => {
@@ -1026,13 +989,11 @@
       for (const code of Object.keys(currencies)) {
         if (code === "USD" || hrManual.has(code)) continue;
         if (globalFxSources[code] !== "live") continue;
-        if (code === activeCur && userEditedInLocal) continue;
         hrFxRates[code] = fxRates[code];
         hrSources[code] = "live";
         hrDates[code] = globalFxDates[code];
         if (code === activeCur) {
           byId("hr-fx-rate").value = String(hrFxRates[activeCur]);
-          applyConvertedHrInputs(activeCur);
         }
       }
       renderHourly(false);
@@ -1261,9 +1222,10 @@
   }
 
   // ===========================================================================
-  // PAGE E: Free Freelancer Invoice Generator
+  // PAGE E: Free Freelancer Invoice Generator (localStorage + Calculator Handoff)
   // ===========================================================================
   if (pageType === "invoice-gen") {
+    const STORAGE_KEY = "fl-invoice-v1";
     const itemsWrap = byId("inv-items");
     const invCurSel = byId("inv-cur");
     const today = new Date();
@@ -1272,23 +1234,81 @@
     byId("inv-date").value = iso(today);
     byId("inv-due").value = iso(due);
 
-    let activeInvCur = invCurSel.value || "USD";
-    let baseUsdDiscount = 0;
-
-    const lineItems = [
-      { desc: "Website UI & Frontend Development", qty: 1, rate: 500, baseUsdRate: 500 },
-      { desc: "Responsive Mobile Optimization", qty: 1, rate: 150, baseUsdRate: 150 }
+    const defaultFields = {
+      num: byId("inv-num").value,
+      cur: invCurSel.value || "USD",
+      from: byId("inv-from").value,
+      to: byId("inv-to").value,
+      tax: byId("inv-tax").value,
+      discount: byId("inv-discount").value,
+      notes: byId("inv-notes").value
+    };
+    const defaultItems = () => [
+      { desc: "Website UI & Frontend Development", qty: 1, rate: 500 },
+      { desc: "Responsive Mobile Optimization", qty: 1, rate: 150 }
     ];
 
-    function projectInvoiceRates(cur) {
-      const r = fxRates[cur] || 1;
-      lineItems.forEach(item => {
-        item.rate = Math.round(item.baseUsdRate * r * 100) / 100;
-      });
-      if (baseUsdDiscount > 0) {
-        byId("inv-discount").value = roundInputNumber(baseUsdDiscount * r);
+    let lineItems = defaultItems();
+
+    function saveInvoiceState() {
+      try {
+        const data = {
+          num: byId("inv-num").value,
+          cur: invCurSel.value,
+          from: byId("inv-from").value,
+          to: byId("inv-to").value,
+          tax: byId("inv-tax").value,
+          discount: byId("inv-discount").value,
+          notes: byId("inv-notes").value,
+          items: lineItems.map(({ desc, qty, rate }) => ({ desc, qty, rate }))
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    function restoreInvoiceState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return;
+        if (typeof saved.num === "string") byId("inv-num").value = saved.num;
+        if (saved.cur && Object.hasOwn(currencies, saved.cur)) invCurSel.value = saved.cur;
+        if (typeof saved.from === "string") byId("inv-from").value = saved.from;
+        if (typeof saved.to === "string") byId("inv-to").value = saved.to;
+        if (typeof saved.tax === "string") byId("inv-tax").value = saved.tax;
+        if (typeof saved.discount === "string") byId("inv-discount").value = saved.discount;
+        if (typeof saved.notes === "string") byId("inv-notes").value = saved.notes;
+        if (Array.isArray(saved.items) && saved.items.length) {
+          lineItems = saved.items.map(it => ({
+            desc: typeof it.desc === "string" ? it.desc : "",
+            qty: Number.isFinite(Number(it.qty)) ? Number(it.qty) : 1,
+            rate: Number.isFinite(Number(it.rate)) ? Number(it.rate) : 0
+          }));
+        }
+      } catch {}
+    }
+
+    // 1. Restore saved business details & invoice fields first.
+    restoreInvoiceState();
+
+    // 2. Apply calculator handoff params (?amount=...&currency=...&desc=...) on top.
+    const handoffParams = new URLSearchParams(location.search);
+    const handoffAmount = Number(handoffParams.get("amount"));
+    const handoffCur = handoffParams.get("currency");
+    const handoffDesc = (handoffParams.get("desc") || "").trim();
+    let prefilledFromCalc = false;
+    if (handoffParams.has("amount") && Number.isFinite(handoffAmount) && handoffAmount > 0) {
+      if (handoffCur && Object.hasOwn(currencies, handoffCur)) {
+        invCurSel.value = handoffCur;
       }
-      renderItemInputs();
+      lineItems = [{
+        desc: handoffDesc || "Freelance Project",
+        qty: 1,
+        rate: Math.round(handoffAmount * 100) / 100
+      }];
+      byId("inv-discount").value = "0";
+      prefilledFromCalc = true;
     }
 
     function renderItemInputs() {
@@ -1345,8 +1365,8 @@
     }
 
     invCurSel.addEventListener("change", () => {
-      activeInvCur = invCurSel.value;
-      projectInvoiceRates(activeInvCur);
+      // Keep typed item rates as-is; only switch currency symbol & save.
+      saveInvoiceState();
       renderInvoice();
     });
 
@@ -1357,12 +1377,9 @@
       if (field === "desc") {
         lineItems[idx].desc = e.target.value;
       } else {
-        const val = Number(e.target.value) || 0;
-        lineItems[idx][field] = val;
-        if (field === "rate") {
-          lineItems[idx].baseUsdRate = val / (fxRates[activeInvCur] || 1);
-        }
+        lineItems[idx][field] = Number(e.target.value) || 0;
       }
+      saveInvoiceState();
       renderInvoice();
     });
 
@@ -1370,31 +1387,50 @@
       const btn = e.target.closest("[data-rm]");
       if (!btn || lineItems.length <= 1) return;
       lineItems.splice(Number(btn.dataset.rm), 1);
+      saveInvoiceState();
       renderItemInputs();
-      renderInvoice();
-    });
-
-    byId("inv-discount").addEventListener("input", () => {
-      const val = Math.max(0, Number(byId("inv-discount").value) || 0);
-      baseUsdDiscount = val / (fxRates[activeInvCur] || 1);
       renderInvoice();
     });
 
     byId("inv-add-item").addEventListener("click", () => {
-      const r = fxRates[activeInvCur] || 1;
-      const defaultRate = Math.round(100 * r * 100) / 100;
-      lineItems.push({ desc: "Additional Deliverable", qty: 1, rate: defaultRate, baseUsdRate: 100 });
+      lineItems.push({ desc: "Additional Deliverable", qty: 1, rate: 100 });
+      saveInvoiceState();
       renderItemInputs();
       renderInvoice();
     });
 
+    const resetBtn = byId("inv-reset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        byId("inv-num").value = defaultFields.num;
+        invCurSel.value = defaultFields.cur;
+        byId("inv-from").value = defaultFields.from;
+        byId("inv-to").value = defaultFields.to;
+        byId("inv-tax").value = defaultFields.tax;
+        byId("inv-discount").value = defaultFields.discount;
+        byId("inv-notes").value = defaultFields.notes;
+        byId("inv-date").value = iso(today);
+        byId("inv-due").value = iso(due);
+        lineItems = defaultItems();
+        renderItemInputs();
+        renderInvoice();
+        notify("Invoice reset to sample");
+      });
+    }
+
     byId("inv-print").addEventListener("click", () => window.print());
     document.addEventListener("input", e => {
-      if (!e.target.closest("#inv-items") && e.target.id !== "inv-discount") renderInvoice();
+      if (!e.target.closest("#inv-items")) {
+        saveInvoiceState();
+        renderInvoice();
+      }
     });
 
     renderItemInputs();
     renderInvoice();
-    loadLiveRates();
+    if (prefilledFromCalc) {
+      notify(`Prefilled ${formatMoneyFloat(lineItems[0].rate, invCurSel.value)} from calculator`);
+    }
   }
 })();
