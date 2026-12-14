@@ -42,7 +42,8 @@
   --footer-bg: #121916;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--ink); }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--ink); overflow-x: clip; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button, select, summary { cursor: pointer; }
 button { transition: background .15s, border-color .15s, filter .15s; }
@@ -111,6 +112,7 @@ h1 em { font-family: Georgia, serif; color: var(--green); font-weight: normal; l
 
 /* Workspace & Cards */
 .workspace { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: stretch; }
+.workspace > *, .invoice-workspace > *, .two-col > *, .compare-controls > *, .inv-parties > *, .inv-item-row > * { min-width: 0; }
 .card { border: 1px solid var(--line); background: var(--surface); border-radius: 15px; box-shadow: 0 3px 10px rgba(0,0,0,.04); }
 .config { padding: 24px 26px; }
 .config h2, .comparison h2 { font-size: 21px; letter-spacing: -.6px; margin: 0; line-height: 1.3; }
@@ -126,7 +128,7 @@ h1 em { font-family: Georgia, serif; color: var(--green); font-weight: normal; l
   border: 1px solid var(--input-border); border-radius: 8px; background-color: var(--surface); color: var(--ink);
 }
 .config input[type=number], .config input[type=text], .config input[type=date], .config select, .config textarea {
-  width: 100%; padding: 8px 10px;
+  width: 100%; max-width: 100%; min-width: 0; padding: 8px 10px;
 }
 .money-input { gap: 8px; padding: 4px 14px; font-size: 26px; font-weight: 600; letter-spacing: -.6px; }
 .money-input span, .field span { color: var(--muted); }
@@ -220,6 +222,14 @@ input[type=range] { width: 100%; height: 5px; margin: 12px 0 4px; accent-color: 
   width: 100%; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface-alt);
   color: var(--ink); font-weight: 650; font-size: 14px; padding: 10px; margin-top: auto;
 }
+.invoice-handoff-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 8px; padding: 10px 14px; border-radius: 8px;
+  background: var(--deep); color: #fff; font-weight: 650; font-size: 14px;
+  text-decoration: none; transition: filter .15s;
+}
+.invoice-handoff-btn:hover { filter: brightness(1.08); text-decoration: none; }
+[data-theme="dark"] .invoice-handoff-btn { background: #1e7a56; color: #fff; }
 .primary-btn {
   width: 100%; border: 0; border-radius: 8px; background: var(--deep); color: #fff;
   font-weight: 650; font-size: 14.5px; padding: 11px 16px;
@@ -233,7 +243,7 @@ input[type=range] { width: 100%; height: 5px; margin: 12px 0 4px; accent-color: 
 #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 8px; background: var(--deep); color: #fff; z-index: 60; border: 1px solid #2b7a5b; }
 #toast:empty, [hidden] { display: none !important; }
 
-/* Visual Comparison Bars (Screenshot 2 inspired) */
+/* Visual Comparison Bars */
 .comparison { overflow: hidden; margin: 24px 0 34px; }
 .comparison-title { padding: 20px 26px 14px; }
 .comparison-title p { font-size: 14px; margin-top: 4px; }
@@ -264,19 +274,32 @@ input[type=range] { width: 100%; height: 5px; margin: 12px 0 4px; accent-color: 
 
 /* Invoice Generator */
 .invoice-workspace { display: grid; grid-template-columns: 1fr 1.08fr; gap: 22px; align-items: start; margin-bottom: 34px; }
+.inv-form-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.inv-form-head-actions { display: flex; align-items: center; gap: 8px; }
+.mobile-jump-btn {
+  display: none; align-items: center; padding: 5px 10px; border-radius: 7px;
+  background: var(--green-soft); border: 1px solid var(--green-border);
+  color: var(--green); font-size: 12.5px; font-weight: 650; text-decoration: none; white-space: nowrap;
+}
+.inv-reset-btn {
+  border: 1px solid var(--line); background: var(--surface-alt); color: var(--muted);
+  border-radius: 7px; padding: 5px 10px; font-size: 12.5px; font-weight: 600;
+}
+.inv-saved-note { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .inv-item-row { display: grid; grid-template-columns: 1fr 64px 92px 32px; gap: 7px; margin-bottom: 8px; align-items: center; }
 .inv-rm { border: 1px solid var(--line); background: var(--surface-alt); border-radius: 6px; height: 36px; color: var(--muted); font-weight: 700; }
-.inv-preview-wrap { padding: 22px; }
+.inv-preview-wrap { padding: 22px; scroll-margin-top: 84px; }
 .inv-sheet { background: #ffffff; color: #182e28; border: 1px solid #d6ded8; border-radius: 10px; padding: 26px; }
-.inv-sheet-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #103e32; padding-bottom: 14px; margin-bottom: 18px; }
+.inv-sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid #103e32; padding-bottom: 14px; margin-bottom: 18px; }
 .inv-badge { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #14664d; }
 .inv-sheet-top h2 { margin: 2px 0 0; font-size: 22px; color: #103e32; }
 .inv-dates { text-align: right; font-size: 13px; color: #52645d; display: grid; gap: 3px; }
 .inv-dates strong { color: #182e28; }
 .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
 .inv-parties small, .inv-notes-box small { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; color: #52645d; display: block; margin-bottom: 4px; }
-.inv-parties pre { margin: 0; font-family: inherit; font-size: 13.5px; white-space: pre-wrap; color: #182e28; line-height: 1.45; }
-.inv-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13.5px; }
+.inv-parties pre { margin: 0; font-family: inherit; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; color: #182e28; line-height: 1.45; }
+.inv-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 18px; }
+.inv-table { width: 100%; border-collapse: collapse; margin-bottom: 0; font-size: 13.5px; }
 .inv-table th { background: #f1f5ef; color: #52645d; font-size: 11px; text-transform: uppercase; padding: 8px 10px; border-top: 1px solid #d6ded8; border-bottom: 1px solid #d6ded8; text-align: left; }
 .inv-table th:nth-child(n+2), .inv-table td:nth-child(n+2) { text-align: right; }
 .inv-table td { padding: 9px 10px; border-bottom: 1px solid #e6ece7; color: #182e28; }
@@ -285,7 +308,7 @@ input[type=range] { width: 100%; height: 5px; margin: 12px 0 4px; accent-color: 
 .inv-totals b { color: #182e28; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .inv-grand { border-top: 2px solid #103e32; padding-top: 8px; margin-top: 4px; font-size: 16px; color: #103e32 !important; }
 .inv-notes-box { margin-top: 22px; padding-top: 12px; border-top: 1px dashed #c8d3cb; }
-.inv-notes-box p { margin: 0; font-size: 13px; color: #42564a; }
+.inv-notes-box p { margin: 0; font-size: 13px; color: #42564a; overflow-wrap: anywhere; }
 .inv-actions { margin-top: 16px; }
 
 /* Article & Tables */
@@ -330,6 +353,7 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
 @media(max-width: 860px) {
   .wrap { width: calc(100% - 32px); }
   .workspace, .invoice-workspace { grid-template-columns: 1fr; }
+  .mobile-jump-btn { display: inline-flex; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .art { display: none; }
 }
@@ -340,7 +364,11 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--line); paddin
   .compare-controls, .two-col, .footer-grid, .inv-parties { grid-template-columns: 1fr; }
   .platforms { display: grid; grid-template-columns: 1fr 1fr; }
   .config, .receipt-body, .receipt-head, .visual-bars, .comparison-title { padding-left: 16px; padding-right: 16px; }
-  .inv-item-row { grid-template-columns: 1fr 54px 76px 30px; }
+  .inv-item-row { grid-template-columns: 1fr 1.35fr 38px; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--line-soft); }
+  .inv-item-row input[type="text"] { grid-column: 1 / -1; }
+  .inv-preview-wrap { padding: 14px; }
+  .inv-sheet { padding: 16px; }
+  .inv-dates { text-align: left; }
 }
 
 /* Clean PDF Print Styles for Invoice Generator */
