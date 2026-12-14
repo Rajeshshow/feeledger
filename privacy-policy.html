@@ -39,7 +39,12 @@
   <article class="card info-article">
     <h1>Privacy policy</h1><p class="intro">The amounts, fee settings, and invoice details you enter stay in your browser. Financial inputs are never sent to a server by FeeLedger.</p>
 <h2>Calculations, invoices, live rates, and theme preference</h2>
-<p>FeeLedger calculates every result and generates invoice previews locally inside your browser tab. Your financial numbers and invoice entries are not stored on any server. Reloading the page resets calculator and invoice entries. A single local browser preference (<code>fl-theme</code>) is stored in <code>localStorage</code> solely to remember your Light or Dark mode choice.</p>
+<p>FeeLedger calculates every result and generates invoice previews locally inside your browser tab. Your financial numbers and invoice entries are not stored on any server. Changing your theme stores your preference locally (<code>fl-theme</code>). The Create invoice button passes the amount, currency and description in a temporary URL fragment. The invoice page clears that fragment when it opens. Avoid sharing quote links with private details.</p>
+<h2>Optional invoice storage</h2>
+<p>Remember my business details stores the From field, currency, tax rate and notes in this browser (<code>fl-invoice-settings-v2</code>). Save draft stores one invoice including client details, line items, number, dates and discount (<code>fl-invoice-v1</code>). A draft saved by the previous version may still be available through Load draft. Changes to a draft require another save.</p>
+<p>Anyone with access to this browser profile may see saved information. Avoid saving on shared devices. Clear saved data removes both records. Reset replaces the visible form with sample values and leaves saved records in place. Clearing browser site data can also remove saved records.</p>
+<h2>Site analytics</h2>
+<p>We use Cloudflare Web Analytics to understand page views, visits and site performance.</p>
 <p>To keep non-USD conversions current, the page requests public daily exchange rates from open rate APIs (<code>api.frankfurter.dev</code> with fallback to <code>open.er-api.com</code>) when loaded. Those requests retrieve general currency rates only and never send any amounts, fees, or personal details you enter.</p>
 <h2>Hosting and email</h2>
 <p>To deliver the site, the hosting provider receives standard web requests that can include an IP address, requested page, timestamp, and browser user-agent. If you email us, your email provider and ours process your address and message so we can respond.</p>
@@ -48,7 +53,7 @@
 <h2>Your cookie and advertising choices</h2>
 <p>You can manage or delete cookies in your browser settings, and opt out of personalized Google ads via <a href="https://adssettings.google.com/partnerads">Google’s partner ad settings</a> or <a href="https://optout.aboutads.info/">YourAdChoices</a>.</p>
 <h2>Changes and privacy questions</h2>
-<p>If we enable advertising or analytics services, we will update this notice accordingly and provide required regional consent controls. For questions, visit the <a href="/contact">contact page</a>.</p>
+<p>If we enable advertising, we will update this notice accordingly and provide required regional consent controls. For questions, visit the <a href="/contact">contact page</a>.</p>
   </article>
 </main>
 <footer>
