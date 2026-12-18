@@ -158,6 +158,7 @@
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
+      usage("summary_copied");
       notify("Copied!");
     } catch {
       const ta = document.createElement("textarea");
@@ -169,7 +170,7 @@
       let ok = false;
       try { ok = document.execCommand("copy"); } catch {}
       finally { ta.remove(); }
-      if (ok) notify("Copied!");
+      if (ok) { usage("summary_copied"); notify("Copied!"); }
       else window.prompt("Copy summary:", text);
     }
   }
@@ -297,6 +298,12 @@
   }
 
   const pageType = document.body.dataset.page || "info";
+  let usage = () => {};
+  let quoteLoaded = false;
+  // The invoice page consumes and clears the private quote before analytics runs.
+  queueMicrotask(() => {
+    try { startUsageAnalytics(); } catch { /* Tools work even when analytics is blocked. */ }
+  });
 
   if (pageType === "info") {
     if (currencySelect) {
@@ -1261,6 +1268,7 @@
         if (localStorage.getItem(STORAGE_KEY) && !confirm("Replace your saved draft with this invoice?")) return;
         localStorage.setItem(STORAGE_KEY, JSON.stringify({...collect(draftFields), items:lineItems}));
         loadBtn.disabled = false;
+        usage("invoice_draft_saved");
         status("Draft saved on this device. Save again after edits.");
       } catch { status("Could not save this draft. Save a PDF instead."); }
     });
@@ -1306,6 +1314,7 @@
         byId("inv-num").value = "";
         byId("inv-discount").value = "0";
         prefilledFromCalc = true;
+        quoteLoaded = true;
         status("Quote loaded as subtotal. Enter the client and invoice number, then check tax and total.");
       } else {
         status("Invalid quote. Enter the amount and currency manually.");
@@ -1425,6 +1434,7 @@
         byId(!byId("inv-num").value.trim() ? "inv-num" : "inv-to").focus();
         return;
       }
+      usage("invoice_print_requested");
       window.print();
     });
     document.addEventListener("input", e => {
@@ -1438,5 +1448,249 @@
     if (prefilledFromCalc) {
       notify(`Prefilled ${formatMoneyFloat(lineItems[0].rate, invCurSel.value)} from calculator`);
     }
+  }
+
+  // GA4 is optional. Keep analytics independent of calculations and invoice state.
+  function startUsageAnalytics() {
+    const id = "G-JNNWHH2C12";
+    const choiceKey = "fl-analytics-v1";
+    const disableKey = "ga-disable-" + id;
+    const canonical = document.querySelector('link[rel="canonical"]')?.href;
+    if (location.origin !== "https://feeledger.pages.dev" || !canonical ||
+        !canonical.startsWith(location.origin + "/") || byId("fl-consent")) return;
+
+    let choice = "";
+    try { choice = localStorage.getItem(choiceKey) || ""; } catch {}
+    let started = false;
+    let allowed = false;
+    let pending;
+    const recorded = new Set();
+    const currencyCode = field => {
+      const code = byId(field)?.value;
+      return Object.hasOwn(currencies, code) ? code : undefined;
+    };
+    const tool = ({
+      "fee-calc": "fees", "platform-compare": "comparison", "hourly-calc": "hourly",
+      "fx-calc": "converter", "invoice-gen": "invoice"
+    })[pageType] || "info";
+
+    // Only known marketing labels can accompany the canonical URL. Drop free text,
+    // quote fragments, search terms, invoice details and referrer paths.
+    function pageContext() {
+      const clean = new URL(canonical);
+      clean.search = clean.hash = "";
+      const query = new URLSearchParams(location.search);
+      const safe = {
+        utm_source: ["hypewars","producthunt","product_hunt","reddit","google","bing","linkedin","twitter","x","facebook","newsletter","quora","whatsapp"],
+        utm_medium: ["social","referral","organic","email","post","community","profile","directory","link","spotlight","launch"],
+        utm_campaign: ["launch","spotlight","feeledger","feeledger_launch","producthunt","hypewars","reddit","launch_day","product_hunt","dec2026"]
+      };
+      for (const [key, values] of Object.entries(safe)) {
+        const label = query.get(key)?.toLowerCase();
+        if (values.includes(label)) clean.searchParams.set(key, label);
+      }
+      let referrer = "";
+      try {
+        const source = new URL(document.referrer);
+        if (["https:", "http:"].includes(source.protocol)) referrer = source.origin + "/";
+      } catch {}
+      return {page_location: clean.href, page_referrer: referrer, page_title: document.title};
+    }
+
+    function gtag() { window.dataLayer.push(arguments); }
+    function enable() {
+      if (allowed) return;
+      allowed = true;
+      window[disableKey] = false;
+      if (started) {
+        gtag("consent", "update", {analytics_storage: "granted"});
+        return;
+      }
+      // Enhanced measurement can read search terms directly from location,
+      // even with page_location overridden. FeeLedger has no site search.
+      const here = new URL(location.href);
+      for (const field of [...here.searchParams.keys()]) {
+        if (/^(q|s|search|query|keyword|search_term|amount|desc|email|name|client|invoice)$/i.test(field)) {
+          here.searchParams.delete(field);
+        }
+      }
+      if (here.hash.startsWith("#quote=")) here.hash = "";
+      if (here.href !== location.href) {
+        try { history.replaceState(history.state, "", here.href); }
+        catch { allowed = false; return; }
+      }
+      started = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = gtag;
+      gtag("consent", "default", {
+        analytics_storage: "granted", ad_storage: "denied",
+        ad_user_data: "denied", ad_personalization: "denied"
+      });
+      const options = {
+        ...pageContext(), allow_google_signals: false, allow_ad_personalization_signals: false,
+        cookie_domain: "none", cookie_flags: "SameSite=Lax;Secure",
+        cookie_expires: 15552000, cookie_update: false
+      };
+      // Set defaults before js so the container's automatic events also use safe URLs.
+      gtag("set", options);
+      gtag("js", new Date());
+      gtag("config", id, options);
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.referrerPolicy = "no-referrer";
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.appendChild(tag);
+    }
+
+    function disable() {
+      allowed = false;
+      window[disableKey] = true;
+      clearTimeout(pending);
+      if (started) gtag("consent", "update", {analytics_storage: "denied"});
+      try {
+        for (const name of ["_ga", "_ga_" + id.slice(2)]) {
+          document.cookie = name + "=; Max-Age=0; Path=/; SameSite=Lax; Secure";
+          document.cookie = name + "=; Max-Age=0; Path=/; Domain=" + location.hostname + "; Secure";
+        }
+      } catch {}
+    }
+
+    // No Google script, cookies or signals until a visitor opts in.
+    const style = document.createElement("style");
+    style.textContent = `
+      #fl-consent {position:fixed;z-index:80;bottom:14px;right:14px;box-sizing:border-box;
+        width:min(385px, calc(100% - 28px));padding:16px 18px;background:var(--surface);
+        border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 26px #0c362324;
+        color:var(--ink);font-size:14px;line-height:1.45;max-height:75vh;overflow:auto}
+      #fl-consent[hidden]{display:none}
+      #fl-consent p {margin:4px 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}
+      #fl-consent a {text-decoration:underline;color:var(--green)}
+      #fl-consent div {display:flex;gap:10px}
+      #fl-consent button {flex:1;min-height:40px;border:1px solid var(--green-border);
+        background:var(--green-soft);color:var(--ink);font-size:13px;font-weight:600;border-radius:10px}
+      #fl-settings {text-align:left;background:none;border:0;padding:0;font-size:13.5px;
+        color:var(--muted);align-self:flex-start}
+      #fl-settings:hover {text-decoration:underline;color:var(--green)}
+      @media print {#fl-consent, #fl-settings {display:none!important}}
+    `;
+    document.head.appendChild(style);
+    const box = document.createElement("aside");
+    box.id = "fl-consent";
+    box.className = "no-print";
+    box.hidden = true;
+    box.setAttribute("aria-labelledby", "fl-consent-title");
+    box.innerHTML = `<strong id="fl-consent-title">Optional analytics</strong>
+      <p>May we use Google Analytics cookies to see which tools you use? Your amounts and invoice details stay in your browser. <a href="/privacy-policy#analytics">Privacy policy</a></p>
+      <div><button type="button" id="fl-decline">Decline</button><button type="button" id="fl-allow">Allow analytics</button></div>`;
+    document.body.appendChild(box);
+    const settings = document.createElement("button");
+    settings.type = "button";
+    settings.id = "fl-settings";
+    settings.textContent = "Analytics settings";
+    settings.setAttribute("aria-controls", box.id);
+    const privacyLink = document.querySelector('footer a[href="/privacy-policy"]');
+    (privacyLink?.parentElement || document.querySelector("footer") || document.body).appendChild(settings);
+    let opened = false;
+    function show(showBox) {
+      box.hidden = !showBox;
+      settings.setAttribute("aria-expanded", String(showBox));
+      byId("fl-consent-title").textContent = choice === "allow" ? "Google Analytics is on" :
+        choice === "decline" ? "Google Analytics is off" : "Optional analytics";
+    }
+    settings.addEventListener("click", () => {
+      opened = true;
+      show(true);
+      byId("fl-decline").focus({preventScroll: true});
+    });
+    function apply(value) {
+      choice = value;
+      show(!["allow", "decline"].includes(value));
+      if (choice === "allow") enable();
+      else if (started || choice === "decline") disable();
+    }
+    function save(value) {
+      try { localStorage.setItem(choiceKey, value); } catch {}
+      apply(value);
+      if (opened) settings.focus({preventScroll: true});
+    }
+    byId("fl-allow").addEventListener("click", () => save("allow"));
+    byId("fl-decline").addEventListener("click", () => save("decline"));
+    window.addEventListener("storage", e => {
+      if (e.key === choiceKey || e.key === null) apply(e.newValue || "");
+    });
+    window.addEventListener("pageshow", e => {
+      if (e.persisted) {
+        try { apply(localStorage.getItem(choiceKey) || ""); } catch {}
+      }
+    });
+    apply(choice);
+
+    // Only fixed action labels and allowlisted currency/platform codes are sent.
+    // Counting one use per combination avoids counting each key or a rate refresh.
+    function details() {
+      const info = {tool_name: tool};
+      if (tool === "fees") {
+        const platform = document.querySelector("[data-platform].active")?.dataset.platform;
+        if (Object.hasOwn(names, platform)) info.fee_platform = platform;
+        info.quote_mode = document.querySelector('[data-mode="reverse"].active') ? "reverse" : "breakdown";
+        info.payout_currency = currencyCode("payout-currency");
+      }
+      if (tool === "converter") {
+        info.from_currency = currencyCode("cc-from");
+        info.to_currency = currencyCode("cc-to");
+      } else {
+        info.display_currency = currencyCode(tool === "invoice" ? "inv-cur" : "currency");
+      }
+      return info;
+    }
+    function send(name, once = false) {
+      if (!allowed) return;
+      const params = details();
+      const key = name + JSON.stringify(params);
+      if (once && recorded.has(key)) return;
+      if (once) recorded.add(key);
+      gtag("event", name, {send_to: id, ...params});
+    }
+    function countResult() {
+      clearTimeout(pending);
+      if (!allowed) return;
+      const rule = {
+        fees: ["amount","error",document.querySelector('[data-mode="reverse"].active') ? "reverse_quote" : "fee_breakdown"],
+        hourly: ["hr-income","hr-error","hourly_rate"],
+        comparison: ["pc-amount","pc-error","platform_compare"],
+        converter: ["cc-amount","cc-error","currency_convert"]
+      }[tool];
+      if (rule && byId(rule[1])?.hidden && Number(byId(rule[0])?.value) > 0) send(rule[2], true);
+    }
+    function input(e) {
+      if (!allowed || !e.isTrusted || tool === "info" || !e.target.matches("input,select,textarea")) return;
+      if (tool === "invoice") {
+        if (e.target.id !== "inv-remember") send("invoice_edited", true);
+        return;
+      }
+      clearTimeout(pending);
+      if (e.type === "change") countResult();
+      else pending = setTimeout(countResult, 650);
+    }
+    // Bubble after the existing document handlers have rendered and validated results.
+    window.addEventListener("input", input);
+    window.addEventListener("change", input);
+    window.addEventListener("click", e => {
+      if (!allowed || !e.isTrusted || !(e.target instanceof Element)) return;
+      if (e.target.closest("[data-quick],[data-preset],[data-cc-quick],[data-pc-quick],[data-hr-quick],#cc-swap,#cc-reset-rate")) countResult();
+      if (e.target.closest("#copy,#cc-copy,#hr-copy,#create-invoice-btn")) countResult();
+    });
+    // Check the active state before the site's click handler changes it.
+    window.addEventListener("click", e => {
+      if (!allowed || !e.isTrusted || !(e.target instanceof Element)) return;
+      const el = e.target.closest("[data-mode],[data-platform]");
+      if (el && !el.classList.contains("active")) setTimeout(countResult, 0);
+    }, true);
+    usage = action => {
+      try {
+        if (["summary_copied","invoice_draft_saved","invoice_print_requested","invoice_from_quote"].includes(action)) send(action);
+      } catch { /* Usage reporting must never interrupt a tool. */ }
+    };
+    if (quoteLoaded) usage("invoice_from_quote");
   }
 })();
